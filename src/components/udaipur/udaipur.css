@@ -1,0 +1,146 @@
+/* Meher & Kabir — Udaipur Parchment, Silk Ribbon, Lotus & Petal Choreography */
+
+.ud-parchment {
+  background-color: #F5EFE4;
+  background-image:
+    radial-gradient(60% 45% at 20% 12%, rgba(201, 173, 118, 0.12), transparent 65%),
+    radial-gradient(50% 40% at 85% 65%, rgba(125, 91, 89, 0.08), transparent 65%);
+}
+
+/* Theatrical Wax-Seal Envelope Opening Gate */
+.ud-ribbon-h {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.ud-opened .ud-ribbon-h {
+  transform: scaleX(1.35);
+  opacity: 0;
+}
+
+.ud-seal-btn {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.ud-opened .ud-seal-btn {
+  transform: translate(-50%, -50%) scale(1.22);
+  opacity: 0;
+}
+
+.ud-env-flap {
+  transform-origin: top center;
+  transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1) 0.2s;
+  backface-visibility: hidden;
+}
+
+.ud-opened .ud-env-flap {
+  transform: perspective(1100px) rotateX(180deg);
+}
+
+.ud-env-card {
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.55s, opacity 0.5s ease 0.55s;
+}
+
+.ud-opened .ud-env-card {
+  transform: translateY(-58%) scale(1.08);
+}
+
+/* Silk curtain side parting fade */
+.ud-curtain-l,
+.ud-curtain-r {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.7s, opacity 0.7s ease 1.1s;
+}
+
+.ud-opened .ud-curtain-l {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+.ud-opened .ud-curtain-r {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+/* Persistent Watercolor Petals */
+@keyframes ud-petal-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.52;
+  }
+  55% {
+    transform: translate3d(var(--dx, 28px), 52vh, 0) rotate(165deg);
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx, 28px) * -0.45), 108vh, 0) rotate(325deg);
+    opacity: 0;
+  }
+}
+
+.ud-petal {
+  animation: ud-petal-drift var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Inline Expanding Reply Card */
+.ud-reply-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  opacity: 0;
+}
+
+.ud-reply-body[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ud-reply-inner {
+  overflow: hidden;
+}
+
+/* Scroll cue water-drop pulse */
+@keyframes ud-drop {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+
+.ud-drop {
+  animation: ud-drop 2.2s ease-in-out infinite;
+}
+
+/* Minimalist underline RSVP inputs */
+.ud-underline-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #C9AD76;
+  border-radius: 0;
+  padding: 0.6rem 0;
+  width: 100%;
+  font-size: 0.9rem;
+  color: #3D2E2C;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.ud-underline-input:focus {
+  border-bottom-color: #6B4E4E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ud-petal,
+  .ud-drop {
+    animation: none;
+  }
+  .ud-ribbon-h,
+  .ud-seal-btn,
+  .ud-env-flap,
+  .ud-env-card,
+  .ud-curtain-l,
+  .ud-curtain-r,
+  .ud-reply-body {
+    transition-duration: 0.2s;
+  }
+}

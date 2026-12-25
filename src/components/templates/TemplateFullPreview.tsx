@@ -116,8 +116,8 @@ export function TemplateFullPreview({ template }: TemplateFullPreviewProps) {
               href={`/admin/invitations/new?template=${encodeURIComponent(template.id)}`}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#5C111E] px-4 text-xs font-semibold text-[#F8E29E] shadow-sm transition hover:bg-[#460B16] sm:px-5"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Use Template</span>
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Edit in Studio</span>
             </Link>
           </div>
         </div>
@@ -522,7 +522,7 @@ export function TemplateFullPreview({ template }: TemplateFullPreviewProps) {
                   }}
                 >
                   <Sparkles className="h-4 w-4" />
-                  Launch With This Template
+                  Edit &amp; Launch in Studio
                 </Link>
               </RevealBlock>
             </footer>

@@ -1,0 +1,124 @@
+/* SaveOurDate-Inspired Signature Opening, Curtain, Envelope & Fireworks Animations */
+
+.sig-door-left,
+.sig-door-right {
+  transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.sig-door-left {
+  transform-origin: left center;
+}
+
+.sig-door-right {
+  transform-origin: right center;
+}
+
+.sig-opened .sig-door-left {
+  transform: perspective(1500px) rotateY(-102deg);
+}
+
+.sig-opened .sig-door-right {
+  transform: perspective(1500px) rotateY(102deg);
+}
+
+/* Velvet Theatre Curtains */
+.sig-curtain-left,
+.sig-curtain-right {
+  transition: transform 1.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease 1.1s;
+  will-change: transform;
+}
+
+.sig-opened .sig-curtain-left {
+  transform: translateX(-92%) skewX(-3deg) scaleX(0.75);
+  opacity: 0.45;
+}
+
+.sig-opened .sig-curtain-right {
+  transform: translateX(92%) skewX(3deg) scaleX(0.75);
+  opacity: 0.45;
+}
+
+/* Wax-Sealed 3D Envelope */
+.sig-env-flap {
+  transform-origin: top center;
+  transition: transform 0.95s cubic-bezier(0.32, 0.72, 0, 1);
+  backface-visibility: hidden;
+}
+
+.sig-opened .sig-env-flap {
+  transform: perspective(900px) rotateX(180deg);
+}
+
+.sig-env-letter {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.5s ease 0.45s;
+}
+
+.sig-opened .sig-env-letter {
+  transform: translateY(-48%) scale(1.04);
+}
+
+.sig-env-seal {
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.sig-opened .sig-env-seal {
+  transform: translate(-50%, -50%) scale(1.25);
+  opacity: 0;
+}
+
+/* Celebratory Fireworks & Pearl Burst Keyframes */
+@keyframes sig-firework-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(1.1);
+  }
+}
+
+@keyframes sig-pearl-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.4);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx)), calc(-50% - var(--fy))) scale(1.15);
+  }
+}
+
+@keyframes sig-seal-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(233, 196, 106, 0.5), 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(233, 196, 106, 0), 0 10px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.sig-seal-btn {
+  animation: sig-seal-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-door-left,
+  .sig-door-right,
+  .sig-curtain-left,
+  .sig-curtain-right,
+  .sig-env-flap,
+  .sig-env-letter,
+  .sig-seal-btn {
+    animation: none;
+    transition-duration: 0.3s;
+  }
+}

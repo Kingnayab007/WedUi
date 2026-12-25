@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Eye, Sparkles } from 'lucide-react';
+import { Eye, Pencil } from 'lucide-react';
 import type { InvitationTemplate } from '@/lib/templates/types';
 import { LAYOUT_LABELS } from '@/lib/templates/catalog';
 import { FONT_CATEGORY_LABELS } from '@/lib/templates/fonts';
@@ -231,9 +231,10 @@ export function TemplatePreviewCard({ template }: TemplatePreviewCardProps) {
           <Link
             href={`/admin/invitations/new?template=${encodeURIComponent(template.id)}`}
             className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-full bg-[#1F1A17] text-xs font-semibold text-white transition hover:bg-[#3A312B]"
+            title="Open this template in the Invitation Studio editor"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#E5C158]" />
-            <span>Use</span>
+            <Pencil className="h-3 w-3 text-[#E5C158]" />
+            <span>Edit</span>
           </Link>
         </div>
       </div>

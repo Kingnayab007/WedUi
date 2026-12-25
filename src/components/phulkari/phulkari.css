@@ -1,0 +1,120 @@
+/* Phulkari Haveli Editorial Wedding — Heirloom Stationery Animations */
+
+.ph-paper-bg {
+  background-color: #FBF2DF;
+  background-image:
+    radial-gradient(60% 40% at 15% 10%, rgba(217, 140, 33, 0.08), transparent 60%),
+    radial-gradient(50% 45% at 85% 60%, rgba(123, 17, 45, 0.04), transparent 60%);
+}
+
+/* Seamless pastel Phulkari satin-stitch geometric diamond pattern */
+.ph-phulkari-pattern {
+  background-color: #FBF2DF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' opacity='0.22'%3E%3Cpath d='M48 8 L64 48 L48 88 L32 48 Z' fill='%23E0517F' fill-opacity='0.35'/%3E%3Cpath d='M8 48 L48 32 L88 48 L48 64 Z' fill='%2343965B' fill-opacity='0.32'/%3E%3Cpath d='M48 24 L72 48 L48 72 L24 48 Z' stroke='%23D98C21' stroke-width='1.5' fill='%23F6C82F' fill-opacity='0.25'/%3E%3Ccircle cx='48' cy='48' r='5' fill='%237B112D' fill-opacity='0.45'/%3E%3Ccircle cx='0' cy='0' r='6' fill='%23D98C21' fill-opacity='0.3'/%3E%3Ccircle cx='96' cy='0' r='6' fill='%23D98C21' fill-opacity='0.3'/%3E%3Ccircle cx='0' cy='96' r='6' fill='%23D98C21' fill-opacity='0.3'/%3E%3Ccircle cx='96' cy='96' r='6' fill='%23D98C21' fill-opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Envelope flap & sliding countdown card */
+.ph-env-flap {
+  transform-origin: top center;
+  transition: transform 0.85s cubic-bezier(0.32, 0.72, 0, 1);
+  backface-visibility: hidden;
+}
+
+.ph-env-open .ph-env-flap {
+  transform: perspective(1000px) rotateX(180deg);
+  z-index: 0;
+}
+
+.ph-env-card {
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+    box-shadow 0.95s ease 0.25s;
+}
+
+.ph-env-open .ph-env-card {
+  transform: translateY(-56%);
+  box-shadow: 0 24px 60px rgba(61, 26, 31, 0.22);
+}
+
+.ph-env-seal {
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.ph-env-open .ph-env-seal {
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0.35;
+}
+
+/* Drifting hero petals & twilight light motes */
+@keyframes ph-petal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  55% {
+    transform: translate3d(var(--dx, 32px), 52vh, 0) rotate(170deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx, 32px) * -0.4), 104vh, 0) rotate(330deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ph-mote-glow {
+  0%, 100% {
+    transform: translateY(0px) scale(0.9);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-18px) scale(1.25);
+    opacity: 0.92;
+  }
+}
+
+@keyframes ph-letter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ph-petal {
+  animation: ph-petal-fall var(--dur, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.ph-mote {
+  animation: ph-mote-glow var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.ph-tracked-title {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Horizontal scrollbar hiding for mobile swatch/ritual carousels */
+.ph-no-scrollbar {
+  scrollbar-width: none;
+}
+.ph-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-petal,
+  .ph-mote {
+    animation: none;
+  }
+  .ph-env-flap,
+  .ph-env-card,
+  .ph-env-seal {
+    transition-duration: 0.25s;
+  }
+}

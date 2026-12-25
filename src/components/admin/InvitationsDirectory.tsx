@@ -4,12 +4,15 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
   Check,
+  ChevronDown,
   Copy,
   CopyPlus,
+  Crown,
   ExternalLink,
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { Invitation, InvitationStatus } from '@/types/invitation';
@@ -21,15 +24,36 @@ import {
   updateStatusAction,
 } from '@/app/admin/actions';
 
-interface InvitationsDirectoryProps {
-  initialInvitations: Invitation[];
+export interface EditableTemplateSummary {
+  id: string;
+  title: string;
+  subtitle: string;
+  tag: string;
+  image?: string;
+  accent: string;
+  surface?: string;
+  liveHref: string;
+  editHref: string;
+  cloneHref: string;
+  customized: boolean;
 }
 
-export function InvitationsDirectory({ initialInvitations }: InvitationsDirectoryProps) {
+interface InvitationsDirectoryProps {
+  initialInvitations: Invitation[];
+  flagshipTemplates?: EditableTemplateSummary[];
+  signatureTemplates?: EditableTemplateSummary[];
+}
+
+export function InvitationsDirectory({
+  initialInvitations,
+  flagshipTemplates = [],
+  signatureTemplates = [],
+}: InvitationsDirectoryProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showAllSignatures, setShowAllSignatures] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const filtered = useMemo(() => {
@@ -125,6 +149,189 @@ export function InvitationsDirectory({ initialInvitations }: InvitationsDirector
           </div>
         ))}
       </div>
+
+      {/* Editable Flagship Watercolor & Signature Invitation Templates */}
+      {(flagshipTemplates.length > 0 || signatureTemplates.length > 0) && (
+        <section className="mt-8 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[#1F1A17]">
+                Editable Invitation Templates
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5C534A]">
+                Directly edit Udaipur Palace, Phulkari Haveli &amp; Signature cultural themes — or clone any template into a new client invitation.
+              </p>
+            </div>
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6828] hover:underline"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Browse 108 Templates
+            </Link>
+          </div>
+
+          {flagshipTemplates.length > 0 && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {flagshipTemplates.map((tpl) => (
+                <article
+                  key={tpl.id}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-[#DFC68A] bg-white shadow-xs sm:flex-row"
+                >
+                  {tpl.image && (
+                    <Link
+                      href={tpl.liveHref}
+                      className="relative h-40 w-full shrink-0 overflow-hidden sm:h-auto sm:w-44"
+                    >
+                      <img
+                        src={tpl.image}
+                        alt={tpl.title}
+                        className="h-full w-full scale-[1.04] object-cover transition duration-300 hover:scale-[1.08]"
+                      />
+                    </Link>
+                  )}
+                  <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                          style={{ backgroundColor: tpl.accent }}
+                        >
+                          {tpl.tag}
+                        </span>
+                        {tpl.customized && (
+                          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                            Customized
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2 font-display text-2xl font-semibold text-[#1F1A17]">
+                        {tpl.title}
+                      </h3>
+                      <p className="text-xs text-[#5C534A]">{tpl.subtitle}</p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={tpl.editHref}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
+                        style={{ backgroundColor: tpl.accent }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Edit Template</span>
+                      </Link>
+                      <Link
+                        href={tpl.cloneHref}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#D8C7A8] bg-[#FAF8F5] px-3.5 text-xs font-semibold text-[#1F1A17] hover:bg-[#EFE9DE]"
+                        title="Create a new client invitation pre-filled with this template"
+                      >
+                        <CopyPlus className="h-3.5 w-3.5 text-[#8C6828]" />
+                        <span>Clone</span>
+                      </Link>
+                      <Link
+                        href={tpl.liveHref}
+                        target="_blank"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E5DED2] bg-white px-3 text-xs font-semibold text-[#5C534A] hover:bg-[#F4EFE7]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Live</span>
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {signatureTemplates.length > 0 && (
+            <div className="rounded-2xl border border-[#E5DED2] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Crown className="h-4 w-4 text-[#8C6828]" />
+                  <h3 className="text-sm font-bold text-[#1F1A17]">
+                    Signature Cultural Themes ({signatureTemplates.length})
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllSignatures((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E5DED2] bg-[#FAF8F5] px-3 py-1 text-xs font-semibold text-[#5C534A] hover:bg-[#EFE9DE] cursor-pointer"
+                >
+                  <span>{showAllSignatures ? 'Show Less' : 'Show All 10'}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      showAllSignatures ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(showAllSignatures
+                  ? signatureTemplates
+                  : signatureTemplates.slice(0, 3)
+                ).map((sig) => (
+                  <div
+                    key={sig.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-[#E5DED2] bg-[#FAF8F5] p-3.5"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="mt-0.5 h-8 w-8 shrink-0 rounded-lg border"
+                        style={{
+                          backgroundColor: sig.surface || '#FFFDF8',
+                          borderColor: sig.accent,
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-bold text-[#1F1A17]">
+                            {sig.title}
+                          </p>
+                          {sig.customized && (
+                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">
+                              Edited
+                            </span>
+                          )}
+                        </div>
+                        <p className="truncate text-[11px] text-[#5C534A]">{sig.subtitle}</p>
+                        <p className="mt-0.5 text-[10px] font-medium text-[#8C6828]">
+                          {sig.tag}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Link
+                        href={sig.editHref}
+                        className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#5C111E] px-3 text-[11px] font-semibold text-[#F8E29E] hover:bg-[#460B16]"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        Edit
+                      </Link>
+                      <Link
+                        href={sig.cloneHref}
+                        className="inline-flex h-8 items-center justify-center gap-1 rounded-full border border-[#D8C7A8] bg-white px-2.5 text-[11px] font-semibold text-[#1F1A17] hover:bg-[#EFE9DE]"
+                        title="Clone into a new client invitation"
+                      >
+                        <CopyPlus className="h-3 w-3 text-[#8C6828]" />
+                        Clone
+                      </Link>
+                      <Link
+                        href={sig.liveHref}
+                        target="_blank"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DED2] bg-white text-[#5C534A] hover:bg-[#F4EFE7]"
+                        title="Preview live"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Search & Filter Bar */}
       <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#E5DED2] bg-white p-3 sm:flex-row sm:items-center">

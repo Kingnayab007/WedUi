@@ -1,0 +1,48 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  ClipboardList,
+  Crown,
+  LayoutGrid,
+  Library,
+  SlidersHorizontal,
+} from 'lucide-react';
+
+const ADMIN_LINKS = [
+  { href: '/admin', label: 'Invitations', icon: LayoutGrid, exact: true },
+  { href: '/admin/rsvps', label: 'RSVPs', icon: ClipboardList, exact: false },
+  { href: '/signature-themes', label: 'Signature', icon: Crown, exact: false },
+  { href: '/templates', label: 'Templates', icon: Library, exact: false },
+  { href: '/themes', label: 'Contrast Lab', icon: SlidersHorizontal, exact: false },
+];
+
+export function AdminNavLinks() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Studio navigation" className="flex items-center gap-1">
+      {ADMIN_LINKS.map((item) => {
+        const active = item.exact
+          ? pathname === item.href
+          : pathname?.startsWith(item.href);
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition sm:px-3 ${
+              active
+                ? 'bg-[#5C111E]/10 text-[#5C111E]'
+                : 'text-[#5C534A] hover:bg-[#F4EFE7] hover:text-[#1F1A17]'
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+            <span className="hidden md:inline">{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
