@@ -1,0 +1,86 @@
+/* Collection-Themed Scroll & Ambient Animations (GPU-only, reduced-motion safe) */
+
+@keyframes aura-petal-drift {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(var(--drift-x, 26px), 45%, 0) rotate(165deg);
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift-x, 26px) * -0.5), 110%, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aura-soft-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes aura-couple-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.6deg);
+  }
+}
+
+@keyframes aura-line-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes aura-stage-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--pulse-color, rgba(212, 161, 59, 0.38));
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(212, 161, 59, 0);
+  }
+}
+
+.aura-petal {
+  animation: aura-petal-drift var(--dur, 12s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.aura-breathe {
+  animation: aura-soft-breathe 4.6s ease-in-out infinite;
+}
+
+.aura-couple-float {
+  animation: aura-couple-sway 5.2s ease-in-out infinite;
+}
+
+.aura-stage-beacon {
+  animation: aura-stage-pulse 2.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-petal,
+  .aura-breathe,
+  .aura-couple-float,
+  .aura-stage-beacon {
+    animation: none;
+  }
+}

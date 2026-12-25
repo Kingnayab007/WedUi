@@ -1,0 +1,558 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   AuraInvite Two-Layer Theme & Contrast Token System
+   Layer 1: [data-theme="..."]    Master theme on page root
+   Layer 2: [data-contrast="..."] Per-event surface contrast override
+   -------------------------------------------------------------------------- */
+
+:root,
+[data-theme="minimalist-luxury"] {
+  --bg-page: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F4EFE7;
+  --bg-scrim: linear-gradient(180deg, rgba(24, 18, 14, 0.22) 0%, rgba(24, 18, 14, 0.80) 100%);
+  --text-primary: #1F1A17;
+  --text-secondary: #5C534A;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #8C6828;
+  --accent-subtle: rgba(140, 104, 40, 0.11);
+  --border-subtle: #E6DDD0;
+  --motif-opacity: 0.08;
+  --radius-card: 1rem;
+  --radius-btn: 9999px;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+  /* Premium polish layer (theme-tinted, non-contrast-affecting) */
+  --accent-2: #B98F3E;
+  --shadow-1: 0 1px 2px rgba(31, 26, 23, 0.05), 0 3px 10px rgba(31, 26, 23, 0.05);
+  --shadow-2: 0 6px 18px rgba(31, 26, 23, 0.09);
+  --shadow-3: 0 18px 44px rgba(31, 26, 23, 0.14);
+  --focus-ring: 0 0 0 3px rgba(140, 104, 40, 0.30);
+  --surface-wash: radial-gradient(120% 70% at 50% -8%, rgba(140, 104, 40, 0.07), transparent 62%);
+}
+
+[data-theme="royal-traditional"] {
+  --bg-page: #2B0A10;
+  --bg-surface: #3F0F18;
+  --bg-elevated: #521521;
+  --bg-scrim: linear-gradient(180deg, rgba(35, 7, 12, 0.35) 0%, rgba(35, 7, 12, 0.88) 100%);
+  --text-primary: #F9EEDB;
+  --text-secondary: #DFC7A7;
+  --text-on-accent: #24080D;
+  --accent-primary: #E0B85C;
+  --accent-subtle: rgba(224, 184, 92, 0.15);
+  --border-subtle: rgba(224, 184, 92, 0.28);
+  --motif-opacity: 0.11;
+  --radius-card: 0.875rem;
+  --radius-btn: 0.5rem;
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-body: var(--font-lora), Georgia, serif;
+  --accent-2: #F0D08A;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 3px 10px rgba(0, 0, 0, 0.26);
+  --shadow-2: 0 8px 22px rgba(0, 0, 0, 0.34);
+  --shadow-3: 0 22px 52px rgba(0, 0, 0, 0.42);
+  --focus-ring: 0 0 0 3px rgba(224, 184, 92, 0.42);
+  --surface-wash: radial-gradient(120% 70% at 50% -8%, rgba(224, 184, 92, 0.08), transparent 60%);
+}
+
+[data-theme="modern-dark"] {
+  --bg-page: #0A0A0C;
+  --bg-surface: #141418;
+  --bg-elevated: #1E1E24;
+  --bg-scrim: linear-gradient(180deg, rgba(10, 10, 12, 0.35) 0%, rgba(10, 10, 12, 0.86) 100%);
+  --text-primary: #F5F5F7;
+  --text-secondary: #A8A8B3;
+  --text-on-accent: #0A0A0C;
+  --accent-primary: #E5C158;
+  --accent-subtle: rgba(229, 193, 88, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.13);
+  --motif-opacity: 0.08;
+  --radius-card: 0.5rem;
+  --radius-btn: 0.375rem;
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --accent-2: #F0E0A0;
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.40);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.50);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, 0.58);
+  --focus-ring: 0 0 0 3px rgba(229, 193, 88, 0.42);
+  --surface-wash: radial-gradient(120% 70% at 50% -8%, rgba(229, 193, 88, 0.08), transparent 60%);
+}
+
+[data-theme="vibrant-playful"] {
+  --bg-page: #FFF6F8;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FDEBF0;
+  --bg-scrim: linear-gradient(180deg, rgba(39, 21, 56, 0.28) 0%, rgba(39, 21, 56, 0.82) 100%);
+  --text-primary: #271538;
+  --text-secondary: #5E4B70;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #C92C5E;
+  --accent-subtle: rgba(201, 44, 94, 0.10);
+  --border-subtle: #F2D5DF;
+  --motif-opacity: 0.10;
+  --radius-card: 1.5rem;
+  --radius-btn: 9999px;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --accent-2: #F58BA8;
+  --shadow-1: 0 1px 2px rgba(39, 21, 56, 0.06), 0 3px 10px rgba(39, 21, 56, 0.07);
+  --shadow-2: 0 8px 22px rgba(39, 21, 56, 0.12);
+  --shadow-3: 0 20px 48px rgba(39, 21, 56, 0.18);
+  --focus-ring: 0 0 0 3px rgba(201, 44, 94, 0.30);
+  --surface-wash: radial-gradient(120% 70% at 50% -8%, rgba(201, 44, 94, 0.06), transparent 60%);
+}
+
+/* --------------------------------------------------------------------------
+   Layer 2: Per-Event Surface Contrast Presets
+   -------------------------------------------------------------------------- */
+
+[data-contrast="haldi-marigold"] {
+  --bg-surface: #FFF5D6;
+  --bg-elevated: #FCE9AC;
+  --bg-scrim: linear-gradient(180deg, rgba(61, 34, 0, 0.25) 0%, rgba(61, 34, 0, 0.78) 100%);
+  --text-primary: #3D2200;
+  --text-secondary: #6E470B;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #A35A00;
+  --accent-subtle: rgba(163, 90, 0, 0.12);
+  --border-subtle: #EBD38B;
+  --motif-opacity: 0.09;
+}
+
+[data-contrast="mehendi-emerald"] {
+  --bg-surface: #0E3328;
+  --bg-elevated: #164738;
+  --bg-scrim: linear-gradient(180deg, rgba(8, 29, 23, 0.30) 0%, rgba(8, 29, 23, 0.84) 100%);
+  --text-primary: #F5F2EA;
+  --text-secondary: #C7DBD2;
+  --text-on-accent: #0E3328;
+  --accent-primary: #D9B25F;
+  --accent-subtle: rgba(217, 178, 95, 0.16);
+  --border-subtle: rgba(217, 178, 95, 0.30);
+  --motif-opacity: 0.10;
+}
+
+[data-contrast="sangeet-midnight"] {
+  --bg-surface: #13162E;
+  --bg-elevated: #1F2347;
+  --bg-scrim: linear-gradient(180deg, rgba(13, 16, 38, 0.32) 0%, rgba(13, 16, 38, 0.86) 100%);
+  --text-primary: #F8F4EC;
+  --text-secondary: #C5C8E0;
+  --text-on-accent: #13162E;
+  --accent-primary: #E6B85C;
+  --accent-subtle: rgba(230, 184, 92, 0.16);
+  --border-subtle: rgba(230, 184, 92, 0.28);
+  --motif-opacity: 0.09;
+}
+
+[data-contrast="crimson-ceremony"] {
+  --bg-surface: #4D0F1B;
+  --bg-elevated: #631424;
+  --bg-scrim: linear-gradient(180deg, rgba(45, 8, 15, 0.32) 0%, rgba(45, 8, 15, 0.85) 100%);
+  --text-primary: #FDF3E3;
+  --text-secondary: #E5C8B0;
+  --text-on-accent: #2B080E;
+  --accent-primary: #E8C168;
+  --accent-subtle: rgba(232, 193, 104, 0.16);
+  --border-subtle: rgba(232, 193, 104, 0.30);
+  --motif-opacity: 0.10;
+}
+
+[data-contrast="ivory-elegance"] {
+  --bg-surface: #FBF9F4;
+  --bg-elevated: #F1ECE2;
+  --bg-scrim: linear-gradient(180deg, rgba(30, 27, 24, 0.25) 0%, rgba(30, 27, 24, 0.78) 100%);
+  --text-primary: #1E1B18;
+  --text-secondary: #575049;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #866326;
+  --accent-subtle: rgba(134, 99, 38, 0.11);
+  --border-subtle: #E2D9C9;
+  --motif-opacity: 0.07;
+}
+
+[data-contrast="pastel-blush"] {
+  --bg-surface: #FCEEF2;
+  --bg-elevated: #F7DBE3;
+  --bg-scrim: linear-gradient(180deg, rgba(51, 18, 32, 0.26) 0%, rgba(51, 18, 32, 0.80) 100%);
+  --text-primary: #331220;
+  --text-secondary: #6B3B4E;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #B82E5D;
+  --accent-subtle: rgba(184, 46, 93, 0.12);
+  --border-subtle: #EBC8D3;
+  --motif-opacity: 0.09;
+}
+
+[data-contrast="pastel-sky"] {
+  --bg-surface: #EDF6FC;
+  --bg-elevated: #DCECF7;
+  --bg-scrim: linear-gradient(180deg, rgba(15, 41, 64, 0.26) 0%, rgba(15, 41, 64, 0.80) 100%);
+  --text-primary: #0F2940;
+  --text-secondary: #3E5C76;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #186394;
+  --accent-subtle: rgba(24, 99, 148, 0.12);
+  --border-subtle: #C6DFEE;
+  --motif-opacity: 0.09;
+}
+
+[data-contrast="corporate-slate"] {
+  --bg-surface: #111827;
+  --bg-elevated: #1F2937;
+  --bg-scrim: linear-gradient(180deg, rgba(10, 15, 28, 0.34) 0%, rgba(10, 15, 28, 0.88) 100%);
+  --text-primary: #F9FAFB;
+  --text-secondary: #CBD5E1;
+  --text-on-accent: #081421;
+  --accent-primary: #38BDF8;
+  --accent-subtle: rgba(56, 189, 248, 0.14);
+  --border-subtle: rgba(148, 163, 184, 0.24);
+  --motif-opacity: 0.07;
+}
+
+/* --------------------------------------------------------------------------
+   Multi-Script Typography & Indic Line-Height Rules
+   -------------------------------------------------------------------------- */
+
+.invitation-scope {
+  font-family: var(--font-body);
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  /* Subtle premium depth wash, non-contrast-affecting, tinted per master theme */
+  background-image: var(--surface-wash);
+  background-repeat: no-repeat;
+  background-size: 100% 60%;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.invitation-scope .font-display,
+.font-display {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  /* Refined display typography: optical sizing + refined letterforms */
+  font-optical-sizing: auto;
+  font-feature-settings: "kern", "liga", "calt", "dlig";
+  letter-spacing: -0.01em;
+}
+
+/* Hindi (Devanagari) typography pairing & taller line-height */
+[data-locale="hi"].invitation-scope,
+html[lang="hi"] .invitation-scope {
+  font-family: var(--font-noto-sans-dev), var(--font-body);
+  line-height: 1.75;
+}
+
+[data-locale="hi"][data-theme="minimalist-luxury"] .font-display,
+[data-locale="hi"][data-theme="royal-traditional"] .font-display {
+  font-family: var(--font-noto-serif-dev), var(--font-noto-sans-dev), serif;
+  line-height: 1.38;
+}
+
+[data-locale="hi"][data-theme="modern-dark"] .font-display {
+  font-family: var(--font-noto-sans-dev), sans-serif;
+  line-height: 1.35;
+}
+
+[data-locale="hi"][data-theme="vibrant-playful"] .font-display {
+  font-family: var(--font-baloo-2), var(--font-noto-sans-dev), sans-serif;
+  line-height: 1.35;
+}
+
+/* Bengali typography pairing & taller line-height */
+[data-locale="bn"].invitation-scope,
+html[lang="bn"] .invitation-scope {
+  font-family: var(--font-hind-siliguri), var(--font-body);
+  line-height: 1.75;
+}
+
+[data-locale="bn"][data-theme="minimalist-luxury"] .font-display,
+[data-locale="bn"][data-theme="royal-traditional"] .font-display {
+  font-family: var(--font-noto-serif-bn), var(--font-hind-siliguri), serif;
+  line-height: 1.38;
+}
+
+[data-locale="bn"][data-theme="modern-dark"] .font-display {
+  font-family: var(--font-hind-siliguri), sans-serif;
+  line-height: 1.35;
+}
+
+[data-locale="bn"][data-theme="vibrant-playful"] .font-display {
+  font-family: var(--font-baloo-da-2), var(--font-hind-siliguri), sans-serif;
+  line-height: 1.35;
+}
+
+/* Utility classes wired to semantic tokens */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.aura-card {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+
+.aura-card-hover {
+  transition: box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aura-card-hover:hover {
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+}
+
+.aura-pill {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-1);
+}
+
+.aura-btn-primary {
+  background-color: var(--accent-primary);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.06));
+  color: var(--text-on-accent);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.aura-btn-primary:hover {
+  filter: brightness(0.96);
+  box-shadow: var(--shadow-2);
+}
+
+.aura-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.aura-btn-secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.16s ease, background-color 0.16s ease,
+    box-shadow 0.2s ease;
+}
+
+.aura-btn-secondary:hover {
+  background-color: var(--accent-subtle);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-2);
+}
+
+.aura-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Consistent, visible keyboard focus affordance across all interactive chrome */
+.aura-btn-primary:focus-visible,
+.aura-btn-secondary:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+/* Subtle reduced-motion-safe reveal animation */
+@keyframes aura-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-aura-fade-up {
+    animation: aura-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Couple Illustration Motion
+   -------------------------------------------------------------------------- */
+
+@keyframes aura-couple-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aura-couple-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes aura-couple-heart-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes aura-couple-petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-16px, 38px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aura-couple-in {
+    animation: aura-couple-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  .aura-couple-idle {
+    animation: aura-couple-idle 5s ease-in-out 1.3s infinite;
+  }
+
+  .aura-couple-heart {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: aura-couple-heart-pulse 3s ease-in-out 1.4s infinite;
+  }
+
+  .aura-couple-petal {
+    animation: aura-couple-petal-fall 4.5s ease-in infinite;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Themed Card Slide-In (per-tradition)
+   Each tradition's cards slide in from a direction that evokes its archway.
+   Gated behind reduced-motion; cards stay visible (opacity:1) when motion is
+   reduced since no animation is applied.
+   -------------------------------------------------------------------------- */
+
+@keyframes aura-card-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aura-card-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes aura-card-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes aura-card-slide-reveal {
+  /* Chuppah-style: card lifts out from below the canopy */
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aura-card-slide-arch {
+  /* Neutral arch: rises through the archway with a gentle fade */
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-reveal].aura-card {
+    opacity: 0;
+  }
+
+  [data-tradition="hindu"] [data-card-reveal].aura-card,
+  [data-tradition="christian"] [data-card-reveal].aura-card {
+    animation: aura-card-slide-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-tradition="jewish"] [data-card-reveal].aura-card {
+    animation: aura-card-slide-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-tradition="muslim"] [data-card-reveal].aura-card {
+    animation: aura-card-slide-left 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-tradition="interfaith"] [data-card-reveal].aura-card,
+  [data-card-reveal].aura-card {
+    animation: aura-card-slide-arch 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+

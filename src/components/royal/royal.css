@@ -1,0 +1,133 @@
+/* Royal Indian Luxury Animations & Keyframes */
+
+@keyframes royal-shimmer {
+  0% {
+    background-position: -220% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+@keyframes royal-glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 22px rgba(218, 173, 74, 0.45),
+      0 0 48px rgba(218, 173, 74, 0.22),
+      inset 0 1px 0 rgba(255, 244, 210, 0.8);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 34px rgba(235, 194, 96, 0.72),
+      0 0 72px rgba(218, 173, 74, 0.38),
+      inset 0 1px 0 rgba(255, 248, 224, 0.95);
+    transform: scale(1.035);
+  }
+}
+
+@keyframes royal-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-22px) rotate(12deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes royal-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes royal-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx) * 1.4), calc(-50% + var(--dy) * 1.4)) scale(0.2);
+  }
+}
+
+.royal-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #7B5212 0%,
+    #B88628 24%,
+    #EED282 46%,
+    #FFF3C4 50%,
+    #D6A53D 54%,
+    #9B6E1D 76%,
+    #6B440C 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: royal-shimmer 5.5s linear infinite;
+}
+
+.royal-gold-button {
+  background: linear-gradient(135deg, #F3D98C 0%, #D4A13B 45%, #A6741D 100%);
+  color: #2C0B12;
+  animation: royal-glow-pulse 2.8s ease-in-out infinite;
+}
+
+.royal-cream-bg {
+  background-color: #FBF6EC;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(212, 161, 59, 0.11), transparent 42%),
+    radial-gradient(circle at 85% 30%, rgba(92, 17, 30, 0.06), transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(212, 161, 59, 0.09), transparent 48%);
+}
+
+.royal-door-left,
+.royal-door-right {
+  transition: transform 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.royal-door-left {
+  transform-origin: left center;
+}
+
+.royal-door-right {
+  transform-origin: right center;
+}
+
+.royal-door-open .royal-door-left {
+  transform: perspective(1400px) rotateY(-102deg);
+}
+
+.royal-door-open .royal-door-right {
+  transform: perspective(1400px) rotateY(102deg);
+}
+
+.royal-particle {
+  animation: royal-float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-gold-shimmer,
+  .royal-gold-button,
+  .royal-particle {
+    animation: none;
+  }
+  .royal-door-left,
+  .royal-door-right {
+    transition-duration: 0.4s;
+  }
+}
