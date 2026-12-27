@@ -1,5 +1,7 @@
 'use server';
 
+import { requireAdmin } from '@/lib/auth';
+
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -65,6 +67,7 @@ export async function checkSlugAction(
   slug: string,
   excludeId?: string
 ): Promise<{ available: boolean }> {
+  await requireAdmin();
   const available = await isSlugAvailable(slug, excludeId);
   return { available };
 }
@@ -72,6 +75,7 @@ export async function checkSlugAction(
 export async function saveInvitationAction(
   values: InvitationFormValues
 ): Promise<{ ok: boolean; id?: string; slug?: string; error?: string }> {
+  await requireAdmin();
   const parsed = invitationFormSchema.safeParse(values);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
@@ -105,6 +109,7 @@ export async function updateStatusAction(
   id: string,
   status: InvitationStatus
 ): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
   try {
     const updated = await updateInvitationStatus(id, status);
     if (!updated) return { ok: false, error: 'Invitation not found' };
@@ -120,6 +125,7 @@ export async function updateStatusAction(
 export async function duplicateInvitationAction(
   id: string
 ): Promise<{ ok: boolean; newId?: string; error?: string }> {
+  await requireAdmin();
   try {
     const copy = await duplicateInvitation(id);
     if (!copy) return { ok: false, error: 'Source invitation not found' };
@@ -133,6 +139,7 @@ export async function duplicateInvitationAction(
 export async function deleteInvitationAction(
   id: string
 ): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
   try {
     await deleteInvitation(id);
     revalidatePath('/');

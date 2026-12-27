@@ -6,7 +6,13 @@ import { UDAIPUR_DATA } from '@/lib/udaipur/data';
 import type { UdaipurData } from '@/lib/udaipur/store';
 import { RevealBlock } from '@/components/templates/ScrollChoreography';
 
-export function ExpandingReplyCard({ data = UDAIPUR_DATA }: { data?: UdaipurData }) {
+export function ExpandingReplyCard({
+  data = UDAIPUR_DATA,
+  invitationSlug = 'udaipur-palace',
+}: {
+  data?: UdaipurData;
+  invitationSlug?: string;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -16,6 +22,7 @@ export function ExpandingReplyCard({ data = UDAIPUR_DATA }: { data?: UdaipurData
   const [events, setEvents] = useState<string[]>(data.events.map((e) => e.id));
   const [needs, setNeeds] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -41,10 +48,12 @@ export function ExpandingReplyCard({ data = UDAIPUR_DATA }: { data?: UdaipurData
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          invitation_slug: invitationSlug,
           name: name.trim(),
           guests,
           attending,
           theme: 'Udaipur Palace',
+          website,
           message: [
             contact ? `Contact: ${contact}` : null,
             attending === 'yes' ? `Events: ${eventNames}` : null,
@@ -140,6 +149,16 @@ export function ExpandingReplyCard({ data = UDAIPUR_DATA }: { data?: UdaipurData
                     onSubmit={handleSubmit}
                     className="mt-9 space-y-6 border-t border-[#C9AD76]/50 pt-8"
                   >
+                    <input
+                      type="text"
+                      name="website"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="sr-only"
+                    />
                     <div className="grid gap-6 sm:grid-cols-2">
                       <div>
                         <label className="block text-[9px] font-bold uppercase tracking-[0.24em] text-[#7D5B59]">

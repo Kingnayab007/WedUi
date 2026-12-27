@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Download,
   RefreshCw,
@@ -10,7 +10,7 @@ import {
   Users,
   UserX,
 } from 'lucide-react';
-import type { RsvpRecord } from '@/app/api/rsvp/route';
+import type { RsvpRecord } from '@/lib/rsvps/store';
 
 function csvCell(value: string | number | undefined): string {
   const s = String(value ?? '').replace(/"/g, '""');
@@ -19,26 +19,39 @@ function csvCell(value: string | number | undefined): string {
 
 export function RsvpDashboardClient() {
   const [records, setRecords] = useState<RsvpRecord[]>([]);
+  const [slugs, setSlugs] = useState<string[]>([]);
+  const [slugFilter, setSlugFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'yes' | 'no'>('all');
 
-  const fetchRsvps = async () => {
+  const fetchRsvps = useCallback(async (activeSlug: string) => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch('/api/rsvp', { cache: 'no-store' });
-      const data = await res.json();
+      const qs = activeSlug !== 'all' ? `?slug=${encodeURIComponent(activeSlug)}` : '';
+      const res = await fetch(`/api/rsvp${qs}`, { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error || `Failed to load RSVPs (${res.status})`);
+        setRecords([]);
+        return;
+      }
       setRecords(Array.isArray(data?.records) ? data.records : []);
+      if (Array.isArray(data?.slugs)) {
+        setSlugs(data.slugs);
+      }
     } catch {
-      // ignore network error
+      setError('Network error while loading RSVPs.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchRsvps();
-  }, []);
+    fetchRsvps(slugFilter);
+  }, [fetchRsvps, slugFilter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -47,6 +60,7 @@ export function RsvpDashboardClient() {
       if (!q) return true;
       return (
         r.name.toLowerCase().includes(q) ||
+        r.invitation_slug.toLowerCase().includes(q) ||
         (r.theme ?? '').toLowerCase().includes(q) ||
         (r.message ?? '').toLowerCase().includes(q)
       );
@@ -61,14 +75,27 @@ export function RsvpDashboardClient() {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Remove this RSVP record?')) return;
-    await fetch(`/api/rsvp?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/rsvp?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      setError('Could not delete RSVP record.');
+      return;
+    }
     setRecords((prev) => prev.filter((r) => r.id !== id));
   };
 
   const handleExportCsv = () => {
-    const header = ['Name', 'Attending', 'Guests', 'Theme', 'Message', 'Submitted At'];
+    const header = [
+      'Invitation Slug',
+      'Name',
+      'Attending',
+      'Guests',
+      'Theme',
+      'Message',
+      'Submitted At',
+    ];
     const rows = filtered.map((r) =>
       [
+        csvCell(r.invitation_slug),
         csvCell(r.name),
         csvCell(r.attending === 'yes' ? 'Yes' : 'No'),
         csvCell(r.guests),
@@ -82,7 +109,8 @@ export function RsvpDashboardClient() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aurainvite-rsvps-${new Date().toISOString().slice(0, 10)}.csv`;
+    const slugPart = slugFilter !== 'all' ? `${slugFilter}-` : '';
+    a.download = `aurainvite-rsvps-${slugPart}${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -93,14 +121,14 @@ export function RsvpDashboardClient() {
         <div>
           <h1 className="font-display text-3xl font-semibold sm:text-4xl">RSVP Dashboard</h1>
           <p className="mt-1 text-sm text-[#5C534A]">
-            Track guest responses across your invitations &amp; export directly to CSV.
+            Track guest responses per couple &amp; export directly to CSV.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={fetchRsvps}
+            onClick={() => fetchRsvps(slugFilter)}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DDD4C6] bg-white px-3.5 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4EFE7] cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -117,6 +145,12 @@ export function RsvpDashboardClient() {
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800">
+          {error}
+        </div>
+      )}
 
       {/* KPIs */}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -147,13 +181,27 @@ export function RsvpDashboardClient() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by guest name, theme, or note…"
+            placeholder="Search by guest name, invitation slug, theme, or note…"
             className="h-10 w-full rounded-xl border border-[#E5DED2] bg-[#FAF8F5] pl-9 pr-3 text-sm outline-none focus:border-[#8C6828]"
           />
         </div>
         <select
+          value={slugFilter}
+          onChange={(e) => setSlugFilter(e.target.value)}
+          aria-label="Filter by invitation"
+          className="h-10 rounded-xl border border-[#E5DED2] bg-[#FAF8F5] px-3 text-xs font-semibold outline-none"
+        >
+          <option value="all">All Invitations ({slugs.length})</option>
+          {slugs.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | 'yes' | 'no')}
+          aria-label="Filter by attendance status"
           className="h-10 rounded-xl border border-[#E5DED2] bg-[#FAF8F5] px-3 text-xs font-semibold outline-none"
         >
           <option value="all">All Statuses</option>
@@ -168,13 +216,14 @@ export function RsvpDashboardClient() {
           <div className="p-12 text-center text-sm text-[#5C534A]">Loading RSVPs…</div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-[#5C534A]">
-            No RSVPs recorded yet. Share a Signature Theme or Royal Wedding link to start collecting responses!
+            No RSVPs recorded yet for this filter. Share a client link to start collecting responses!
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#E5DED2] bg-[#FAF8F5] text-xs font-semibold uppercase tracking-wider text-[#5C534A]">
                 <tr>
+                  <th className="px-4 py-3">Invitation</th>
                   <th className="px-4 py-3">Guest Name</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Guests</th>
@@ -186,6 +235,9 @@ export function RsvpDashboardClient() {
               <tbody className="divide-y divide-[#EFE9DE]">
                 {filtered.map((r) => (
                   <tr key={r.id} className="hover:bg-[#FAF8F5]/70">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#5C111E]">
+                      {r.invitation_slug}
+                    </td>
                     <td className="px-4 py-3 font-semibold text-[#1F1A17]">{r.name}</td>
                     <td className="px-4 py-3">
                       <span

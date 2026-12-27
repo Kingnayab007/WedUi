@@ -33,7 +33,15 @@ const PETALS = [
 const UDAIPUR_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Pinyon+Script&family=Manrope:wght@400;500;600&display=swap';
 
-export function UdaipurExperience({ data = UDAIPUR_DATA }: { data?: UdaipurData }) {
+export function UdaipurExperience({
+  data = UDAIPUR_DATA,
+  showEdit = true,
+  invitationSlug = 'udaipur-palace',
+}: {
+  data?: UdaipurData;
+  showEdit?: boolean;
+  invitationSlug?: string;
+}) {
   const [entered, setEntered] = useState(false);
   const [openVenueIdx, setOpenVenueIdx] = useState<number | null>(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -46,7 +54,7 @@ export function UdaipurExperience({ data = UDAIPUR_DATA }: { data?: UdaipurData 
       <DynamicFontLoader href={UDAIPUR_FONTS_URL} />
 
       {/* 1. Theatrical Wax-Seal Envelope Opening Gate */}
-      <EnvelopeCeremonyGate data={data} onComplete={() => setEntered(true)} />
+      <EnvelopeCeremonyGate data={data} showEdit={showEdit} onComplete={() => setEntered(true)} />
 
       {/* Hairline Gold Scroll Progress Bar */}
       <ScrollProgressBar color="#C9AD76" />
@@ -91,7 +99,9 @@ export function UdaipurExperience({ data = UDAIPUR_DATA }: { data?: UdaipurData 
             <a href="#celebrations" className="hover:text-[#3D2E2C]">Celebrations</a>
             <a href="#venue" className="hidden sm:inline hover:text-[#3D2E2C]">Venue</a>
             <a href="#details" className="hidden sm:inline hover:text-[#3D2E2C]">Details</a>
-            <a href="/udaipur-palace/edit" className="hover:text-[#3D2E2C]">Edit</a>
+            {showEdit && (
+              <a href="/udaipur-palace/edit" className="hover:text-[#3D2E2C]">Edit</a>
+            )}
             <a
               href="#rsvp"
               className="rounded-full bg-[#6B4E4E] px-3.5 py-1 text-[#FCF8F1] hover:bg-[#573E3E]"
@@ -415,7 +425,7 @@ export function UdaipurExperience({ data = UDAIPUR_DATA }: { data?: UdaipurData 
         </section>
 
         {/* 10. INLINE EXPANDING REPLY CARD RSVP */}
-        <ExpandingReplyCard data={data} />
+        <ExpandingReplyCard data={data} invitationSlug={invitationSlug} />
 
         {/* 11. BOOKEND GARDEN ARCH FOOTER */}
         <footer className="relative flex min-h-[78svh] flex-col justify-between overflow-hidden bg-[#2C2430] px-4 pt-20 text-center text-[#FCF8F1]">

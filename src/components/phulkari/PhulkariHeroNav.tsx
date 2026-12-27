@@ -14,7 +14,15 @@ const PETALS = [
   { left: '86%', dur: '15s', delay: '0.8s', dx: '-24px', color: '#F29AB5' },
 ];
 
-export function PhulkariHeroNav({ data = PHULKARI_DATA }: { data?: PhulkariData }) {
+export function PhulkariHeroNav({
+  data = PHULKARI_DATA,
+  rsvpHref = '/phulkari-haveli/rsvp',
+  showEdit = true,
+}: {
+  data?: PhulkariData;
+  rsvpHref?: string;
+  showEdit?: boolean;
+}) {
   const navLinks = [
     { href: '#story', label: 'Our Story' },
     { href: '#celebrations', label: 'Celebrations' },
@@ -50,15 +58,17 @@ export function PhulkariHeroNav({ data = PHULKARI_DATA }: { data?: PhulkariData 
             ))}
           </div>
 
-          <Link
-            href="/phulkari-haveli/edit"
-            className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C3B3E] transition hover:text-[#7B112D]"
-          >
-            Edit
-          </Link>
+          {showEdit && (
+            <Link
+              href="/phulkari-haveli/edit"
+              className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C3B3E] transition hover:text-[#7B112D]"
+            >
+              Edit
+            </Link>
+          )}
 
           <Link
-            href="/phulkari-haveli/rsvp"
+            href={rsvpHref}
             className="inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#7B112D] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFFDF7] transition hover:bg-[#881234]"
           >
             <span>RSVP</span>

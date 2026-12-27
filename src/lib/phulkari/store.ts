@@ -9,7 +9,10 @@ const FILE_PATH = path.join(DATA_DIR, 'phulkari-override.json');
 
 let memoryOverride: Partial<PhulkariData> | null = null;
 
-function mergeData(base: PhulkariData, ov?: Partial<PhulkariData> | null): PhulkariData {
+export function mergePhulkariData(
+  base: PhulkariData,
+  ov?: Partial<PhulkariData> | null
+): PhulkariData {
   if (!ov) return base;
   return {
     ...base,
@@ -38,10 +41,10 @@ export async function getEffectivePhulkariData(): Promise<{
     const raw = await fs.readFile(FILE_PATH, 'utf-8');
     const parsed = JSON.parse(raw) as Partial<PhulkariData>;
     memoryOverride = parsed;
-    return { data: mergeData(PHULKARI_DATA, parsed), isCustomized: true };
+    return { data: mergePhulkariData(PHULKARI_DATA, parsed), isCustomized: true };
   } catch {
     if (memoryOverride) {
-      return { data: mergeData(PHULKARI_DATA, memoryOverride), isCustomized: true };
+      return { data: mergePhulkariData(PHULKARI_DATA, memoryOverride), isCustomized: true };
     }
     return { data: PHULKARI_DATA, isCustomized: false };
   }
@@ -55,7 +58,7 @@ export async function savePhulkariOverride(ov: Partial<PhulkariData>): Promise<P
   } catch {
     // Keep memory fallback
   }
-  return mergeData(PHULKARI_DATA, ov);
+  return mergePhulkariData(PHULKARI_DATA, ov);
 }
 
 export async function resetPhulkariOverride(): Promise<void> {

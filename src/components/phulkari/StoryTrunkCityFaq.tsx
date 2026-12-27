@@ -26,7 +26,13 @@ import {
   WaxSealBadge,
 } from './PhulkariMotifs';
 
-export function StoryTrunkCityFaq({ data = PHULKARI_DATA }: { data?: PhulkariData }) {
+export function StoryTrunkCityFaq({
+  data = PHULKARI_DATA,
+  rsvpHref = '/phulkari-haveli/rsvp',
+}: {
+  data?: PhulkariData;
+  rsvpHref?: string;
+}) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const cityIcon = (type: string) => {
@@ -359,7 +365,7 @@ export function StoryTrunkCityFaq({ data = PHULKARI_DATA }: { data?: PhulkariDat
                 <p className="mt-0.5 text-[10px] text-[#5C3B3E]">{data.venueName}</p>
               </div>
               <Link
-                href="/phulkari-haveli/rsvp"
+                href={rsvpHref}
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#7B112D] px-6 text-xs font-bold uppercase tracking-[0.18em] text-[#FFFDF7] shadow-md transition hover:bg-[#881234] sm:w-auto"
               >
                 <span>Submit RSVP</span>
@@ -488,7 +494,7 @@ export function StoryTrunkCityFaq({ data = PHULKARI_DATA }: { data?: PhulkariDat
           </h2>
 
           <Link
-            href="/phulkari-haveli/rsvp"
+            href={rsvpHref}
             className="mt-9 inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#FFFDF7]/50 bg-white/14 px-8 text-xs font-bold uppercase tracking-[0.22em] text-[#FFFDF7] backdrop-blur-md transition hover:bg-white/25"
           >
             <span>Submit RSVP</span>

@@ -6,5 +6,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/udaipur-palace/edit', '/phulkari-haveli/edit', '/signature-themes/:slug/edit',
+    '/api/rsvp', '/api/udaipur-palace', '/api/phulkari-haveli', '/api/signature-themes/:path*'],
 };

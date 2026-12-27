@@ -1,65 +1,103 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { z } from 'zod';
-import crypto from 'crypto';
+import { requireAdmin } from '@/lib/auth';
+import {
+  createRsvp,
+  deleteRsvp,
+  listRsvps,
+  type RsvpRecord,
+} from '@/lib/rsvps/store';
+
+export type { RsvpRecord };
+
+const SLUG_REGEX = /^[a-z0-9-]+$/;
 
 const rsvpSchema = z.object({
+  invitation_slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1)
+    .max(80)
+    .regex(SLUG_REGEX, 'Invalid invitation link')
+    .optional(),
   name: z.string().trim().min(2, 'Please enter your full name').max(120),
   guests: z.number().int().min(1).max(12),
   attending: z.enum(['yes', 'no']),
   message: z.string().trim().max(400).optional().or(z.literal('')),
   theme: z.string().trim().max(80).optional().or(z.literal('')),
+  // Honeypot spam trap — real guests leave this blank
+  website: z.string().max(200).optional().or(z.literal('')),
 });
 
-export interface RsvpRecord {
-  id: string;
-  name: string;
-  guests: number;
-  attending: 'yes' | 'no';
-  message?: string;
-  theme?: string;
-  submitted_at: string;
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map<string, number[]>();
+
+function getClientKey(request: NextRequest, slug: string): string {
+  const fwd = request.headers.get('x-forwarded-for');
+  const ip = fwd ? fwd.split(',')[0].trim() : request.headers.get('x-real-ip') || 'unknown';
+  return `${ip}:${slug}`;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const RSVP_FILE = path.join(DATA_DIR, 'royal-rsvps.json');
-let memoryRsvps: RsvpRecord[] = [];
-
-async function readRsvps(): Promise<RsvpRecord[]> {
-  try {
-    const raw = await fs.readFile(RSVP_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as RsvpRecord[];
-    if (Array.isArray(parsed)) {
-      memoryRsvps = parsed;
-      return parsed;
+function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const prev = rateBuckets.get(key) ?? [];
+  const active = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (active.length >= RATE_MAX_REQUESTS) {
+    const oldest = active[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - oldest)) / 1000));
+    rateBuckets.set(key, active);
+    return { allowed: false, retryAfterSec };
+  }
+  active.push(now);
+  rateBuckets.set(key, active);
+  // Occasional pruning so the map stays small
+  if (rateBuckets.size > 1000) {
+    for (const [k, list] of rateBuckets.entries()) {
+      const kept = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (kept.length === 0) rateBuckets.delete(k);
+      else rateBuckets.set(k, kept);
     }
-  } catch {
-    // File not created yet or read-only fs
   }
-  return memoryRsvps;
+  return { allowed: true, retryAfterSec: 0 };
 }
 
-async function writeRsvps(records: RsvpRecord[]): Promise<void> {
-  memoryRsvps = records;
+function deriveSlug(theme?: string): string {
+  const derived = (theme ?? 'royal-wedding')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 80);
+  return derived || 'royal-wedding';
+}
+
+export async function GET(request: NextRequest) {
   try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(RSVP_FILE, JSON.stringify(records, null, 2), 'utf-8');
+    await requireAdmin();
   } catch {
-    // Keep in-memory fallback
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-}
 
-export async function GET() {
-  const records = await readRsvps();
-  return NextResponse.json({
-    count: records.length,
-    attendingGuests: records
-      .filter((r) => r.attending === 'yes')
-      .reduce((sum, r) => sum + r.guests, 0),
-    declinedCount: records.filter((r) => r.attending === 'no').length,
-    records,
-  });
+  const rawSlug = request.nextUrl.searchParams.get('slug')?.trim().toLowerCase() || '';
+  if (rawSlug && !SLUG_REGEX.test(rawSlug)) {
+    return NextResponse.json({ error: 'Invalid slug filter' }, { status: 400 });
+  }
+
+  try {
+    const { records, slugs } = await listRsvps({ slug: rawSlug || undefined });
+    return NextResponse.json({
+      count: records.length,
+      attendingGuests: records
+        .filter((r) => r.attending === 'yes')
+        .reduce((sum, r) => sum + r.guests, 0),
+      declinedCount: records.filter((r) => r.attending === 'no').length,
+      slugs,
+      records,
+    });
+  } catch {
+    return NextResponse.json({ error: 'Could not load RSVPs' }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -77,19 +115,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const existing = await readRsvps();
-    const record: RsvpRecord = {
-      id: crypto.randomUUID(),
+    // Silently discard automated bot submissions that fill the honeypot field
+    if (parsed.data.website && parsed.data.website.trim().length > 0) {
+      return NextResponse.json({ ok: true }, { status: 201 });
+    }
+
+    const invitationSlug = parsed.data.invitation_slug || deriveSlug(parsed.data.theme);
+    const limit = checkRateLimit(getClientKey(request, invitationSlug));
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many RSVP attempts. Please wait a minute and try again.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(limit.retryAfterSec) },
+        }
+      );
+    }
+
+    const record = await createRsvp({
+      invitation_slug: invitationSlug,
       name: parsed.data.name,
-      guests: parsed.data.attending === 'yes' ? parsed.data.guests : 0,
+      guests: parsed.data.guests,
       attending: parsed.data.attending,
       message: parsed.data.message || undefined,
       theme: parsed.data.theme || 'Royal Palace',
-      submitted_at: new Date().toISOString(),
-    };
-
-    const next = [record, ...existing];
-    await writeRsvps(next);
+    });
 
     return NextResponse.json({ ok: true, record }, { status: 201 });
   } catch {
@@ -98,12 +148,21 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const id = request.nextUrl.searchParams.get('id');
-  if (!id) {
-    return NextResponse.json({ error: 'Missing id parameter' }, { status: 400 });
+  try {
+    await requireAdmin();
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  const existing = await readRsvps();
-  const next = existing.filter((r) => r.id !== id);
-  await writeRsvps(next);
-  return NextResponse.json({ ok: true, remaining: next.length });
+
+  const id = request.nextUrl.searchParams.get('id')?.trim();
+  if (!id || id.length > 100) {
+    return NextResponse.json({ error: 'Missing or invalid id parameter' }, { status: 400 });
+  }
+
+  try {
+    const remaining = await deleteRsvp(id);
+    return NextResponse.json({ ok: true, remaining });
+  } catch {
+    return NextResponse.json({ error: 'Could not delete RSVP' }, { status: 500 });
+  }
 }

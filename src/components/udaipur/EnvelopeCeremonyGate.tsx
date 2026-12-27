@@ -8,11 +8,13 @@ import type { UdaipurData } from '@/lib/udaipur/store';
 interface EnvelopeCeremonyGateProps {
   onComplete: () => void;
   data?: UdaipurData;
+  showEdit?: boolean;
 }
 
 export function EnvelopeCeremonyGate({
   onComplete,
   data = UDAIPUR_DATA,
+  showEdit = true,
 }: EnvelopeCeremonyGateProps) {
   const [phase, setPhase] = useState<'closed' | 'opening' | 'fading' | 'done'>('closed');
 
@@ -53,12 +55,14 @@ export function EnvelopeCeremonyGate({
       />
 
       {/* Top-Left Edit Link & Top-Right SKIP Escape Pill */}
-      <a
-        href="/udaipur-palace/edit"
-        className="fixed left-5 top-5 z-50 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#C9AD76]/60 bg-[#FCF8F1]/90 px-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#6B4E4E] backdrop-blur-xs transition hover:border-[#6B4E4E] hover:bg-white"
-      >
-        Edit
-      </a>
+      {showEdit && (
+        <a
+          href="/udaipur-palace/edit"
+          className="fixed left-5 top-5 z-50 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#C9AD76]/60 bg-[#FCF8F1]/90 px-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#6B4E4E] backdrop-blur-xs transition hover:border-[#6B4E4E] hover:bg-white"
+        >
+          Edit
+        </a>
+      )}
       <button
         type="button"
         onClick={handleSkip}

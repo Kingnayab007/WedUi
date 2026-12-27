@@ -5,11 +5,16 @@ import { CheckCircle2, Heart, Loader2, Minus, Plus } from 'lucide-react';
 import { RoyalDivider } from './FloralOrnaments';
 import { ScrollReveal } from './ScrollReveal';
 
-export function RsvpSection() {
+export function RsvpSection({
+  invitationSlug = 'royal-wedding',
+}: {
+  invitationSlug?: string;
+} = {}) {
   const [name, setName] = useState('');
   const [guests, setGuests] = useState(2);
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{
@@ -32,7 +37,15 @@ export function RsvpSection() {
       const res = await fetch('/api/rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), guests, attending, message: message.trim() }),
+        body: JSON.stringify({
+          invitation_slug: invitationSlug,
+          name: name.trim(),
+          guests,
+          attending,
+          message: message.trim(),
+          theme: 'Royal Palace',
+          website,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
