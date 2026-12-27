@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   ClipboardList,
   Crown,
+  Globe,
   LayoutGrid,
   Library,
   SlidersHorizontal,
@@ -12,6 +13,7 @@ import {
 
 const ADMIN_LINKS = [
   { href: '/admin', label: 'Invitations', icon: LayoutGrid, exact: true },
+  { href: '/admin/clients', label: 'Client Sites', icon: Globe, exact: false },
   { href: '/admin/rsvps', label: 'RSVPs', icon: ClipboardList, exact: false },
   { href: '/signature-themes', label: 'Signature', icon: Crown, exact: false },
   { href: '/templates', label: 'Templates', icon: Library, exact: false },

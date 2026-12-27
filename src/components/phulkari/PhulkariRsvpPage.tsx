@@ -7,7 +7,15 @@ import { PHULKARI_DATA } from '@/lib/phulkari/data';
 import type { PhulkariData } from '@/lib/phulkari/store';
 import { SparkleStar } from './PhulkariMotifs';
 
-export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData }) {
+export function PhulkariRsvpPage({
+  data = PHULKARI_DATA,
+  homeHref = '/phulkari-haveli',
+  invitationSlug = 'phulkari-haveli',
+}: {
+  data?: PhulkariData;
+  homeHref?: string;
+  invitationSlug?: string;
+}) {
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
@@ -18,6 +26,7 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
   const [dietary, setDietary] = useState('Vegetarian');
   const [accessibility, setAccessibility] = useState('');
   const [note, setNote] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -57,10 +66,12 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          invitation_slug: invitationSlug,
           name: name.trim(),
           guests,
           attending,
           theme: 'Phulkari Haveli',
+          website,
           message: composedMessage,
         }),
       });
@@ -103,7 +114,7 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
         />
 
         <Link
-          href="/phulkari-haveli"
+          href={homeHref}
           className="relative z-10 inline-flex w-fit items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F7DC94] hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -146,7 +157,7 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
                   : 'Thank you for letting us know. We will miss you dearly and carry your blessings with us.'}
               </p>
               <Link
-                href="/phulkari-haveli"
+                href={homeHref}
                 className="mt-7 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#7B112D] px-7 text-xs font-bold uppercase tracking-[0.2em] text-[#FFFDF7]"
               >
                 Return to Invitation
@@ -154,6 +165,16 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="sr-only"
+              />
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#C9781A]">
                   Kindly Confirm

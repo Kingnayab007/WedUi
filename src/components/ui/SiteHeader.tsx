@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
+  { href: '/collections', label: 'Collections' },
   { href: '/udaipur-palace', label: 'Udaipur Palace' },
   { href: '/phulkari-haveli', label: 'Phulkari Haveli' },
   { href: '/signature-themes', label: 'Signature Themes' },

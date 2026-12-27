@@ -35,6 +35,7 @@ import { RitualGuideSection } from './RitualGuideSection';
 
 interface SignatureExperienceProps {
   theme: SignatureTheme;
+  invitationSlug?: string;
 }
 
 function toGcalStamp(iso: string): string {
@@ -113,7 +114,10 @@ function LiveCountdown({
   );
 }
 
-export function SignatureExperience({ theme }: SignatureExperienceProps) {
+export function SignatureExperience({
+  theme,
+  invitationSlug,
+}: SignatureExperienceProps) {
   const musicRef = useRef<MusicControllerHandle>(null);
   const [entered, setEntered] = useState(false);
 
@@ -122,6 +126,7 @@ export function SignatureExperience({ theme }: SignatureExperienceProps) {
   const [guests, setGuests] = useState(2);
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rsvpDone, setRsvpDone] = useState(false);
@@ -141,11 +146,13 @@ export function SignatureExperience({ theme }: SignatureExperienceProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          invitation_slug: invitationSlug || theme.slug,
           name: name.trim(),
           guests,
           attending,
           message: message.trim(),
           theme: theme.name,
+          website,
         }),
       });
       if (!res.ok) {

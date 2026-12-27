@@ -9,7 +9,10 @@ const FILE_PATH = path.join(DATA_DIR, 'udaipur-override.json');
 
 let memoryOverride: Partial<UdaipurData> | null = null;
 
-function mergeData(base: UdaipurData, ov?: Partial<UdaipurData> | null): UdaipurData {
+export function mergeUdaipurData(
+  base: UdaipurData,
+  ov?: Partial<UdaipurData> | null
+): UdaipurData {
   if (!ov) return base;
   return {
     ...base,
@@ -36,10 +39,10 @@ export async function getEffectiveUdaipurData(): Promise<{
     const raw = await fs.readFile(FILE_PATH, 'utf-8');
     const parsed = JSON.parse(raw) as Partial<UdaipurData>;
     memoryOverride = parsed;
-    return { data: mergeData(UDAIPUR_DATA, parsed), isCustomized: true };
+    return { data: mergeUdaipurData(UDAIPUR_DATA, parsed), isCustomized: true };
   } catch {
     if (memoryOverride) {
-      return { data: mergeData(UDAIPUR_DATA, memoryOverride), isCustomized: true };
+      return { data: mergeUdaipurData(UDAIPUR_DATA, memoryOverride), isCustomized: true };
     }
     return { data: UDAIPUR_DATA, isCustomized: false };
   }
@@ -53,7 +56,7 @@ export async function saveUdaipurOverride(ov: Partial<UdaipurData>): Promise<Uda
   } catch {
     // Keep memory fallback
   }
-  return mergeData(UDAIPUR_DATA, ov);
+  return mergeUdaipurData(UDAIPUR_DATA, ov);
 }
 
 export async function resetUdaipurOverride(): Promise<void> {

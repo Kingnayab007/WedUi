@@ -1,0 +1,420 @@
+diff --git a/src/app/admin/actions.ts b/src/app/admin/actions.ts
+index 22fb8a8..3d8b7c3 100644
+--- a/src/app/admin/actions.ts
++++ b/src/app/admin/actions.ts
+@@ -1,5 +1,7 @@
+ 'use server';
+ 
++import { requireAdmin } from '@/lib/auth';
++
+ import { revalidatePath } from 'next/cache';
+ import { cookies } from 'next/headers';
+ import { redirect } from 'next/navigation';
+@@ -65,6 +67,7 @@ export async function checkSlugAction(
+   slug: string,
+   excludeId?: string
+ ): Promise<{ available: boolean }> {
++  await requireAdmin();
+   const available = await isSlugAvailable(slug, excludeId);
+   return { available };
+ }
+@@ -72,6 +75,7 @@ export async function checkSlugAction(
+ export async function saveInvitationAction(
+   values: InvitationFormValues
+ ): Promise<{ ok: boolean; id?: string; slug?: string; error?: string }> {
++  await requireAdmin();
+   const parsed = invitationFormSchema.safeParse(values);
+   if (!parsed.success) {
+     const firstIssue = parsed.error.issues[0];
+@@ -105,6 +109,7 @@ export async function updateStatusAction(
+   id: string,
+   status: InvitationStatus
+ ): Promise<{ ok: boolean; error?: string }> {
++  await requireAdmin();
+   try {
+     const updated = await updateInvitationStatus(id, status);
+     if (!updated) return { ok: false, error: 'Invitation not found' };
+@@ -120,6 +125,7 @@ export async function updateStatusAction(
+ export async function duplicateInvitationAction(
+   id: string
+ ): Promise<{ ok: boolean; newId?: string; error?: string }> {
++  await requireAdmin();
+   try {
+     const copy = await duplicateInvitation(id);
+     if (!copy) return { ok: false, error: 'Source invitation not found' };
+@@ -133,6 +139,7 @@ export async function duplicateInvitationAction(
+ export async function deleteInvitationAction(
+   id: string
+ ): Promise<{ ok: boolean; error?: string }> {
++  await requireAdmin();
+   try {
+     await deleteInvitation(id);
+     revalidatePath('/');
+diff --git a/src/app/admin/clients/page.tsx b/src/app/admin/clients/page.tsx
+new file mode 100644
+index 0000000..2b7a8d1
+--- /dev/null
++++ b/src/app/admin/clients/page.tsx
+@@ -0,0 +1,40 @@
++import { redirect } from 'next/navigation';
++import { requireAdmin } from '@/lib/auth';
++import { DESIGNS } from '@/lib/catalog/tiers';
++import { defaultData } from '@/lib/clients/defaults';
++import { getClientSite, saveClientSite } from '@/lib/clients/store';
++
++async function save(form: FormData) {
++  'use server';
++  await requireAdmin();
++  const slug = String(form.get('slug')).trim();
++  const design = String(form.get('design'));
++  const text = String(form.get('data') ?? '').trim();
++  const base = defaultData(design);
++  if (!/^[a-z0-9-]+$/.test(slug) || !base) throw new Error('Check the link name and design.');
++  const old = await getClientSite(slug);
++  // An empty box keeps saved details, or starts from the design's sample.
++  const data = text ? JSON.parse(text) : old?.design === design ? old.data : base;
++  await saveClientSite({ slug, design, data });
++  redirect(`/admin/clients?slug=${slug}`);
++}
++
++export default async function Clients({ searchParams }: { searchParams: Promise<{ slug?: string }> }) {
++  const { slug } = await searchParams;
++  const site = slug ? await getClientSite(slug) : undefined;
++  return (
++    <form action={save} key={slug} className="flex max-w-3xl flex-col gap-4">
++      <h1 className="text-2xl">Client invitations</h1>
++      <label>Link name (for example riya-arjun)
++        <input name="slug" required pattern="[a-z0-9\-]+" defaultValue={site?.slug} className="block w-full border p-2" /></label>
++      <label>Design
++        <select name="design" defaultValue={site?.design} className="block w-full border p-2">
++          {DESIGNS.filter((d) => defaultData(d.id)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
++        </select></label>
++      <label>Details (leave empty first, save, then change the names and dates)
++        <textarea name="data" rows={18} defaultValue={site ? JSON.stringify(site.data, null, 2) : ''} className="block w-full border p-2 font-mono text-sm" /></label>
++      <button className="border p-3">Save and publish</button>
++      {site && <a href={`/i/${site.slug}`} className="underline">Open /i/{site.slug}</a>}
++    </form>
++  );
++}
+diff --git a/src/app/collections/page.tsx b/src/app/collections/page.tsx
+new file mode 100644
+index 0000000..a48a248
+--- /dev/null
++++ b/src/app/collections/page.tsx
+@@ -0,0 +1,36 @@
++import Link from 'next/link';
++import { COMMUNITIES, DESIGNS, TIERS } from '@/lib/catalog/tiers';
++
++type Query = { tier?: string; community?: string };
++
++export default async function Collections({ searchParams }: { searchParams: Promise<Query> }) {
++  const q = await searchParams;
++  const shown = DESIGNS.filter((d) => (!q.tier || d.tier === q.tier) && (!q.community || d.communities.includes(q.community)));
++  const row = (key: keyof Query, values: readonly string[]) => (
++    <nav aria-label={key} className="mt-4 flex flex-wrap gap-2">
++      {['', ...values].map((v) => (
++        <Link key={v} href={{ query: { ...q, [key]: v || undefined } }} aria-current={(q[key] ?? '') === v ? 'true' : undefined}
++          className="rounded-full border border-current px-4 py-2 capitalize aria-[current]:bg-[#5C111E] aria-[current]:text-white">
++          {v || `Any ${key}`}
++        </Link>
++      ))}
++    </nav>
++  );
++  return (
++    <main className="mx-auto min-h-screen max-w-4xl px-5 py-12">
++      <h1 className="text-3xl">Choose your invitation</h1>
++      {row('tier', TIERS)}
++      {row('community', COMMUNITIES)}
++      <ul className="mt-8 divide-y">
++        {shown.map((d) => (
++          <li key={d.id}>
++            <Link href={d.href} className="flex justify-between gap-4 py-4">
++              <span>{d.name}</span><span className="capitalize opacity-70">{d.tier}</span>
++            </Link>
++          </li>
++        ))}
++      </ul>
++      {!shown.length && <p>No design here yet. Try another tier.</p>}
++    </main>
++  );
++}
+diff --git a/src/app/i/[slug]/page.tsx b/src/app/i/[slug]/page.tsx
+new file mode 100644
+index 0000000..170f6b6
+--- /dev/null
++++ b/src/app/i/[slug]/page.tsx
+@@ -0,0 +1,37 @@
++import { notFound } from 'next/navigation';
++import { getClientSite } from '@/lib/clients/store';
++import { defaultData } from '@/lib/clients/defaults';
++import { UdaipurExperience } from '@/components/udaipur/UdaipurExperience';
++import { PhulkariHeroNav } from '@/components/phulkari/PhulkariHeroNav';
++import { FamiliesAndEnvelope } from '@/components/phulkari/FamiliesAndEnvelope';
++import { FestivitiesAndWineBand } from '@/components/phulkari/FestivitiesAndWineBand';
++import { StoryTrunkCityFaq } from '@/components/phulkari/StoryTrunkCityFaq';
++import { SignatureExperience } from '@/components/signature/SignatureExperience';
++import '@/components/udaipur/udaipur.css';
++import '@/components/phulkari/phulkari.css';
++import '@/components/signature/signature.css';
++
++export const dynamic = 'force-dynamic';
++
++export default async function ClientInvitation({ params }: { params: Promise<{ slug: string }> }) {
++  const site = await getClientSite((await params).slug);
++  const base = site && defaultData(site.design);
++  if (!site || !base) notFound();
++  // eslint-disable-next-line @typescript-eslint/no-explicit-any
++  const data = { ...base, ...site.data } as any;
++
++  if (site.design === 'udaipur') return <UdaipurExperience data={data} />;
++  if (site.design === 'phulkari') {
++    return (
++      <div className="min-h-screen w-full overflow-x-clip bg-[#FBF2DF] text-[#3D1A1F]">
++        <PhulkariHeroNav data={data} rsvpHref={`/i/${site.slug}/rsvp`} />
++        <main>
++          <FamiliesAndEnvelope data={data} />
++          <FestivitiesAndWineBand data={data} />
++          <StoryTrunkCityFaq data={data} />
++        </main>
++      </div>
++    );
++  }
++  return <SignatureExperience theme={data} />;
++}
+diff --git a/src/app/i/[slug]/rsvp/page.tsx b/src/app/i/[slug]/rsvp/page.tsx
+new file mode 100644
+index 0000000..400ff4e
+--- /dev/null
++++ b/src/app/i/[slug]/rsvp/page.tsx
+@@ -0,0 +1,10 @@
++import { notFound } from 'next/navigation';
++import { getClientSite } from '@/lib/clients/store';
++import { PHULKARI_DATA } from '@/lib/phulkari/data';
++import { PhulkariRsvpPage } from '@/components/phulkari/PhulkariRsvpPage';
++
++export default async function ClientRsvp({ params }: { params: Promise<{ slug: string }> }) {
++  const site = await getClientSite((await params).slug);
++  if (site?.design !== 'phulkari') notFound();
++  return <PhulkariRsvpPage data={{ ...PHULKARI_DATA, ...site.data }} homeHref={`/i/${site.slug}`} />;
++}
+diff --git a/src/components/phulkari/PhulkariHeroNav.tsx b/src/components/phulkari/PhulkariHeroNav.tsx
+index 99f8a0d..0604428 100644
+--- a/src/components/phulkari/PhulkariHeroNav.tsx
++++ b/src/components/phulkari/PhulkariHeroNav.tsx
+@@ -14,7 +14,7 @@ const PETALS = [
+   { left: '86%', dur: '15s', delay: '0.8s', dx: '-24px', color: '#F29AB5' },
+ ];
+ 
+-export function PhulkariHeroNav({ data = PHULKARI_DATA }: { data?: PhulkariData }) {
++export function PhulkariHeroNav({ data = PHULKARI_DATA, rsvpHref = '/phulkari-haveli/rsvp' }: { data?: PhulkariData; rsvpHref?: string }) {
+   const navLinks = [
+     { href: '#story', label: 'Our Story' },
+     { href: '#celebrations', label: 'Celebrations' },
+@@ -58,7 +58,7 @@ export function PhulkariHeroNav({ data = PHULKARI_DATA }: { data?: PhulkariData
+           </Link>
+ 
+           <Link
+-            href="/phulkari-haveli/rsvp"
++            href={rsvpHref}
+             className="inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#7B112D] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFFDF7] transition hover:bg-[#881234]"
+           >
+             <span>RSVP</span>
+diff --git a/src/components/phulkari/PhulkariRsvpPage.tsx b/src/components/phulkari/PhulkariRsvpPage.tsx
+index aa521cf..764254e 100644
+--- a/src/components/phulkari/PhulkariRsvpPage.tsx
++++ b/src/components/phulkari/PhulkariRsvpPage.tsx
+@@ -7,7 +7,7 @@ import { PHULKARI_DATA } from '@/lib/phulkari/data';
+ import type { PhulkariData } from '@/lib/phulkari/store';
+ import { SparkleStar } from './PhulkariMotifs';
+ 
+-export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData }) {
++export function PhulkariRsvpPage({ data = PHULKARI_DATA, homeHref = '/phulkari-haveli' }: { data?: PhulkariData; homeHref?: string }) {
+   const [name, setName] = useState('');
+   const [contact, setContact] = useState('');
+   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
+@@ -103,7 +103,7 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
+         />
+ 
+         <Link
+-          href="/phulkari-haveli"
++          href={homeHref}
+           className="relative z-10 inline-flex w-fit items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F7DC94] hover:text-white"
+         >
+           <ArrowLeft className="h-3.5 w-3.5" />
+@@ -146,7 +146,7 @@ export function PhulkariRsvpPage({ data = PHULKARI_DATA }: { data?: PhulkariData
+                   : 'Thank you for letting us know. We will miss you dearly and carry your blessings with us.'}
+               </p>
+               <Link
+-                href="/phulkari-haveli"
++                href={homeHref}
+                 className="mt-7 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#7B112D] px-7 text-xs font-bold uppercase tracking-[0.2em] text-[#FFFDF7]"
+               >
+                 Return to Invitation
+diff --git a/src/lib/auth.ts b/src/lib/auth.ts
+new file mode 100644
+index 0000000..859a068
+--- /dev/null
++++ b/src/lib/auth.ts
+@@ -0,0 +1,14 @@
++import { cookies } from 'next/headers';
++import { DEMO_SESSION_COOKIE, isSupabaseConfigured } from './supabase/config';
++import { createClient } from './supabase/server';
++
++export async function requireAdmin() {
++  if (isSupabaseConfigured()) {
++    const supabase = await createClient();
++    const { data } = await supabase.auth.getUser();
++    if (data.user) return;
++  } else if (process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEMO_ADMIN === '1') {
++    if ((await cookies()).get(DEMO_SESSION_COOKIE)?.value === '1') return;
++  }
++  throw new Error('Unauthorized');
++}
+diff --git a/src/lib/catalog/tiers.ts b/src/lib/catalog/tiers.ts
+new file mode 100644
+index 0000000..3421ae4
+--- /dev/null
++++ b/src/lib/catalog/tiers.ts
+@@ -0,0 +1,21 @@
++import { SIGNATURE_THEMES } from '@/lib/signature-themes/registry';
++
++export const COMMUNITIES = ['hindu', 'muslim', 'sikh', 'christian'] as const;
++export const TIERS = ['essential', 'signature', 'royal'] as const;
++export interface Design { id: string; name: string; tier: (typeof TIERS)[number]; communities: string[]; href: string }
++
++const all = [...COMMUNITIES];
++const signatureCommunities: Record<string, string[]> = {
++  hindu: ['hindu'], regional: ['hindu'], islamic: ['muslim'], sikh: ['sikh'], christian: ['christian'], classic: all,
++};
++
++export const DESIGNS: Design[] = [
++  { id: 'templates', name: '108 classic templates', tier: 'essential', communities: all, href: '/templates' },
++  ...SIGNATURE_THEMES.map((t): Design => ({
++    id: `signature:${t.slug}`, name: t.name, tier: 'signature',
++    communities: signatureCommunities[t.tradition] ?? all, href: `/signature-themes/${t.slug}`,
++  })),
++  { id: 'udaipur', name: 'Udaipur Palace', tier: 'royal', communities: ['hindu'], href: '/udaipur-palace' },
++  { id: 'phulkari', name: 'Phulkari Haveli', tier: 'royal', communities: ['sikh'], href: '/phulkari-haveli' },
++  { id: 'royal', name: 'Royal Palace', tier: 'royal', communities: ['hindu'], href: '/royal-wedding' },
++];
+diff --git a/src/lib/clients/defaults.ts b/src/lib/clients/defaults.ts
+new file mode 100644
+index 0000000..eb09726
+--- /dev/null
++++ b/src/lib/clients/defaults.ts
+@@ -0,0 +1,9 @@
++import { UDAIPUR_DATA } from '@/lib/udaipur/data';
++import { PHULKARI_DATA } from '@/lib/phulkari/data';
++import { SIGNATURE_THEMES } from '@/lib/signature-themes/registry';
++
++export function defaultData(design: string): object | undefined {
++  if (design === 'udaipur') return UDAIPUR_DATA;
++  if (design === 'phulkari') return PHULKARI_DATA;
++  return SIGNATURE_THEMES.find((t) => `signature:${t.slug}` === design);
++}
+diff --git a/src/lib/clients/store.ts b/src/lib/clients/store.ts
+new file mode 100644
+index 0000000..c2cf3d0
+--- /dev/null
++++ b/src/lib/clients/store.ts
+@@ -0,0 +1,28 @@
++import { promises as fs } from 'fs';
++import { isSupabaseConfigured } from '@/lib/supabase/config';
++import { createClient } from '@/lib/supabase/server';
++
++export interface ClientSite { slug: string; design: string; data: Record<string, unknown> }
++const FILE = 'data/client-sites.json';
++const readLocal = async (): Promise<ClientSite[]> =>
++  fs.readFile(FILE, 'utf-8').then(JSON.parse).catch(() => []);
++
++export async function getClientSite(slug: string): Promise<ClientSite | undefined> {
++  if (!isSupabaseConfigured()) return (await readLocal()).find((s) => s.slug === slug);
++  const db = await createClient();
++  const { data, error } = await db.rpc('get_client_site', { p_slug: slug }).maybeSingle<ClientSite>();
++  if (error) throw new Error(error.message);
++  return data ?? undefined;
++}
++
++export async function saveClientSite(site: ClientSite) {
++  if (isSupabaseConfigured()) {
++    const db = await createClient();
++    const { error } = await db.from('client_sites').upsert({ ...site, updated_at: new Date().toISOString() });
++    if (error) throw new Error(error.message);
++    return;
++  }
++  const rest = (await readLocal()).filter((s) => s.slug !== site.slug);
++  await fs.mkdir('data', { recursive: true });
++  await fs.writeFile(FILE, JSON.stringify([...rest, site], null, 2));
++}
+diff --git a/src/lib/supabase/middleware.ts b/src/lib/supabase/middleware.ts
+index 20955aa..2d213fc 100644
+--- a/src/lib/supabase/middleware.ts
++++ b/src/lib/supabase/middleware.ts
+@@ -6,7 +6,13 @@ export async function updateSession(request: NextRequest) {
+   let response = NextResponse.next({ request });
+   const pathname = request.nextUrl.pathname;
+ 
+-  const isAdminRoute = pathname.startsWith('/admin');
++  const isApi = pathname.startsWith('/api/');
++  // Guests may submit an RSVP and read showcase content; everything else here is admin-only.
++  const protectedApi = isApi && (pathname === '/api/rsvp'
++    ? request.method !== 'POST'
++    : !['GET', 'HEAD'].includes(request.method));
++  const isAdminRoute = pathname.startsWith('/admin') || pathname.endsWith('/edit') || protectedApi;
++  const deny = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+   const isLoginRoute = pathname === '/admin/login';
+ 
+   if (!isAdminRoute) {
+@@ -14,8 +20,13 @@ export async function updateSession(request: NextRequest) {
+   }
+ 
+   if (!isSupabaseConfigured()) {
++    // The demo cookie can be faked, so it is off on live sites.
++    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_ADMIN !== '1') {
++      return new NextResponse('Configure Supabase to use admin pages.', { status: 503 });
++    }
+     const hasDemoSession = request.cookies.get(DEMO_SESSION_COOKIE)?.value === '1';
+     if (!hasDemoSession && !isLoginRoute) {
++      if (isApi) return deny();
+       const loginUrl = request.nextUrl.clone();
+       loginUrl.pathname = '/admin/login';
+       return NextResponse.redirect(loginUrl);
+@@ -52,6 +63,7 @@ export async function updateSession(request: NextRequest) {
+   } = await supabase.auth.getUser();
+ 
+   if (!user && !isLoginRoute) {
++    if (isApi) return deny();
+     const loginUrl = request.nextUrl.clone();
+     loginUrl.pathname = '/admin/login';
+     return NextResponse.redirect(loginUrl);
+diff --git a/src/middleware.ts b/src/middleware.ts
+index 07b0eda..e95c993 100644
+--- a/src/middleware.ts
++++ b/src/middleware.ts
+@@ -6,5 +6,6 @@ export async function middleware(request: NextRequest) {
+ }
+ 
+ export const config = {
+-  matcher: ['/admin/:path*'],
++  matcher: ['/admin/:path*', '/udaipur-palace/edit', '/phulkari-haveli/edit', '/signature-themes/:slug/edit',
++    '/api/rsvp', '/api/udaipur-palace', '/api/phulkari-haveli', '/api/signature-themes/:path*'],
+ };
+diff --git a/supabase/migrations/0003_client_sites.sql b/supabase/migrations/0003_client_sites.sql
+new file mode 100644
+index 0000000..2bb25e1
+--- /dev/null
++++ b/supabase/migrations/0003_client_sites.sql
+@@ -0,0 +1,13 @@
++create table public.client_sites (
++  slug text primary key,
++  design text not null,
++  data jsonb not null default '{}'::jsonb,
++  updated_at timestamptz not null default now()
++);
++alter table public.client_sites enable row level security;
++create policy "admin write" on public.client_sites for all to authenticated using (true) with check (true);
++-- Guests can fetch one invitation by link name, but cannot list all clients.
++create function public.get_client_site(p_slug text) returns setof public.client_sites
++language sql stable security definer set search_path = public
++as $$ select * from public.client_sites where slug = p_slug $$;
++grant execute on function public.get_client_site(text) to anon, authenticated;
