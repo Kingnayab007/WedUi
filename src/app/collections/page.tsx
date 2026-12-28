@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
-import { COMMUNITIES, DESIGNS, TIERS } from '@/lib/catalog/tiers';
+import {
+  COMMUNITIES,
+  DESIGNS,
+  TIER_LIST,
+  TIERS,
+} from '@/lib/catalog/tiers';
+import { REGION_LABELS, normalizeTradition } from '@/lib/catalog/traditions';
 import { SiteHeader } from '@/components/ui/SiteHeader';
 
 type Query = { tier?: string; community?: string };
@@ -8,7 +14,7 @@ type Query = { tier?: string; community?: string };
 export const metadata = {
   title: 'Collections by Tier & Tradition',
   description:
-    'Filter digital wedding invitations by tier (Essential, Signature, Royal) and tradition (Hindu, Muslim, Sikh, Christian).',
+    'Filter digital wedding invitations by tier (Essential, Signature, Royal, Bespoke) and religion (Hindu, Muslim, Sikh, Christian, Jewish, Buddhist, Jain, Interfaith).',
 };
 
 export default async function Collections({
@@ -17,10 +23,11 @@ export default async function Collections({
   searchParams: Promise<Query>;
 }) {
   const q = await searchParams;
+  const community = normalizeTradition(q.community);
   const shown = DESIGNS.filter(
     (d) =>
       (!q.tier || d.tier === q.tier) &&
-      (!q.community || d.communities.includes(q.community))
+      (!community || d.communities.includes(community))
   );
 
   const row = (label: string, key: keyof Query, values: readonly string[]) => (
@@ -64,8 +71,33 @@ export default async function Collections({
           Choose Your Invitation
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#5C534A] sm:text-base">
-          Browse Essential, Signature, and Royal wedding experiences tailored for Hindu, Muslim, Sikh, and Christian celebrations.
+          Browse Essential, Signature, Royal, and Bespoke wedding experiences tailored by religion and regional heritage.
         </p>
+
+        {/* Tier Feature Comparison */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {TIER_LIST.map((t) => (
+            <div
+              key={t.id}
+              className="rounded-2xl border border-[#E5DED2] bg-white p-4 shadow-xs"
+            >
+              <span
+                className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  t.id === 'bespoke'
+                    ? 'bg-[#0F4C45] text-[#FBF6EC]'
+                    : t.id === 'royal'
+                    ? 'bg-[#7B112D] text-[#F8E29E]'
+                    : t.id === 'signature'
+                    ? 'border border-[#DFC07A] bg-[#FBF2DC] text-[#6E4912]'
+                    : 'bg-[#F4EFE7] text-[#5C534A]'
+                }`}
+              >
+                {t.label}
+              </span>
+              <p className="mt-2 text-xs leading-relaxed text-[#5C534A]">{t.tagline}</p>
+            </div>
+          ))}
+        </div>
 
         <div className="mt-8 space-y-3 rounded-2xl border border-[#E5DED2] bg-white p-5 shadow-xs">
           {row('tier', 'tier', TIERS)}
@@ -90,8 +122,10 @@ export default async function Collections({
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                          d.tier === 'royal'
-                            ? 'bg-[#5C111E] text-[#F8E29E]'
+                          d.tier === 'bespoke'
+                            ? 'bg-[#0F4C45] text-[#FBF6EC]'
+                            : d.tier === 'royal'
+                            ? 'bg-[#7B112D] text-[#F8E29E]'
                             : d.tier === 'signature'
                             ? 'border border-[#DFC07A] bg-[#FBF2DC] text-[#6E4912]'
                             : 'bg-[#F4EFE7] text-[#5C534A]'
@@ -115,6 +149,11 @@ export default async function Collections({
                         {c}
                       </span>
                     ))}
+                    {d.region && (
+                      <span className="rounded-md bg-[#FBF2DC] px-2 py-0.5 text-[10px] font-semibold text-[#6E4912] border border-[#DFC07A]/60">
+                        {REGION_LABELS[d.region]}
+                      </span>
+                    )}
                   </div>
                 </Link>
               </li>

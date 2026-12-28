@@ -7,6 +7,7 @@ import { LayoutDashboard, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
   { href: '/collections', label: 'Collections' },
+  { href: '/designs', label: 'New Designs' },
   { href: '/udaipur-palace', label: 'Udaipur Palace' },
   { href: '/phulkari-haveli', label: 'Phulkari Haveli' },
   { href: '/signature-themes', label: 'Signature Themes' },

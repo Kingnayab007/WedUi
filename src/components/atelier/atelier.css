@@ -1,0 +1,117 @@
+/* Phase 3: Color blocking, depth, CSS preserve-3d suite, scroll parallax & cinematic light.
+ * Animates ONLY `transform` and `opacity`, and respects `prefers-reduced-motion`.
+ */
+
+/* Full-width Color Blocking tokens from AGENTS.md */
+.at-block-maroon {
+  background-color: #7B112D;
+  color: #FBF6EC;
+}
+.at-block-emerald {
+  background-color: #0F4C45;
+  color: #FBF6EC;
+}
+.at-block-marigold {
+  background-color: #D98C21;
+  color: #241304;
+}
+.at-block-ivory {
+  background-color: #FBF6EC;
+  color: #231815;
+}
+
+/* Cinematic light: single radial key light + soft vignette */
+.at-cinematic-light {
+  position: relative;
+  overflow: hidden;
+}
+.at-cinematic-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 34%,
+    rgba(255, 244, 214, 0.24) 0%,
+    rgba(255, 244, 214, 0.05) 48%,
+    transparent 76%
+  );
+  z-index: 1;
+}
+.at-cinematic-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 52%,
+    rgba(18, 8, 8, 0.34) 100%
+  );
+  z-index: 1;
+}
+
+/* Warm rim shadow for foreground invitation cards */
+.at-rim-shadow {
+  box-shadow:
+    0 24px 64px rgba(32, 12, 10, 0.28),
+    0 2px 0 rgba(248, 226, 158, 0.45) inset,
+    0 -1px 20px rgba(217, 140, 33, 0.14) inset;
+}
+
+/* Layered 3D Invitation Suite (pure CSS preserve-3d, GPU transform only) */
+.at-suite-stage {
+  perspective: 1200px;
+}
+.at-suite-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.at-suite-layer-back {
+  transform: translateZ(-28px) translate3d(-14px, 12px, 0) rotate(-3deg);
+}
+.at-suite-layer-mid {
+  transform: translateZ(0px) translate3d(10px, 6px, 0) rotate(2deg);
+}
+.at-suite-layer-front {
+  transform: translateZ(26px);
+}
+
+/* Progressive CSS scroll-linked parallax via animation-timeline: view() */
+@keyframes at-view-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .at-scroll-rise {
+      animation: at-view-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .at-suite-3d,
+  .at-suite-layer-back,
+  .at-suite-layer-mid,
+  .at-suite-layer-front {
+    transform: none !important;
+    transition: none !important;
+  }
+  .at-scroll-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

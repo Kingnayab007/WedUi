@@ -12,6 +12,11 @@ import {
   pickBestInk,
 } from '@/lib/themes/contrast';
 import { FONT_PAIRING_MAP } from './fonts-bridge';
+import {
+  inferRegionFromLegacy,
+  normalizeRegion,
+  normalizeTradition,
+} from '@/lib/catalog/traditions';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const OVERRIDES_FILE = path.join(DATA_DIR, 'signature-overrides.json');
@@ -88,10 +93,19 @@ export function mergeSignatureTheme(
     sealColor: override.palette?.sealColor ?? base.palette.sealColor,
   };
 
+  const normalizedTradition =
+    normalizeTradition(override.tradition) ?? base.tradition;
+  const normalizedRegion =
+    override.region !== undefined
+      ? normalizeRegion(override.region)
+      : base.region ?? inferRegionFromLegacy(override.traditionLabel, base.slug);
+
   return {
     ...base,
     ...override,
     slug: base.slug,
+    tradition: normalizedTradition,
+    region: normalizedRegion,
     fontPairing,
     palette,
     contrastRatio: getContrastRatio(palette.textPrimary, palette.bgSurface),

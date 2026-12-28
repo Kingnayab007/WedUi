@@ -4,7 +4,7 @@ import { buildGoogleFontsUrl } from '@/lib/templates/fonts';
 import { getEffectiveUdaipurData } from '@/lib/udaipur/store';
 import { getEffectivePhulkariData } from '@/lib/phulkari/store';
 import { getEffectiveSignatureTheme } from '@/lib/signature-themes/store';
-import type { InvitationFormValues, Tradition } from '@/types/invitation';
+import type { InvitationFormValues } from '@/types/invitation';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,13 +36,6 @@ function emptyEventLocale() {
   return { title: '', subtitle: '', venue_name: '', dress_code: '', notes: '' };
 }
 
-function mapSignatureTradition(tradition: string): Tradition | undefined {
-  if (tradition === 'hindu') return 'hindu';
-  if (tradition === 'islamic') return 'muslim';
-  if (tradition === 'christian') return 'christian';
-  return undefined;
-}
-
 export default async function NewInvitationPage({
   searchParams,
 }: {
@@ -66,6 +59,7 @@ export default async function NewInvitationPage({
       hero_image_url: data.images.hero,
       motif_style: 'arch',
       tradition: 'hindu',
+      region: 'rajasthani',
       custom_tokens: {
         bg_page: '#F5EFE4',
         bg_surface: '#FCF8F1',
@@ -147,7 +141,8 @@ export default async function NewInvitationPage({
       master_theme: 'royal-traditional',
       hero_image_url: data.images.hero,
       motif_style: 'floral',
-      tradition: undefined,
+      tradition: 'sikh',
+      region: 'punjabi',
       custom_tokens: {
         bg_page: '#FBF2DF',
         bg_surface: '#FEF9ED',
@@ -238,7 +233,8 @@ export default async function NewInvitationPage({
             : theme.motif === 'minimal-frame'
             ? 'minimal-frame'
             : 'geometric',
-        tradition: mapSignatureTradition(theme.tradition),
+        tradition: theme.tradition,
+        region: theme.region ?? undefined,
         custom_tokens: {
           bg_page: theme.palette.bgPage,
           bg_surface: theme.palette.bgSurface,

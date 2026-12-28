@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import {
+  REGIONS,
+  TRADITIONS,
+  type Region,
+  type Tradition,
+} from '@/lib/catalog/traditions';
+import { TIERS, type Tier } from '@/lib/catalog/tiers';
+
+export { REGIONS, TIERS, TRADITIONS, type Region, type Tier, type Tradition };
 
 export const LOCALE_CODES = ['en', 'hi', 'bn'] as const;
 export type LocaleCode = (typeof LOCALE_CODES)[number];
@@ -35,15 +44,6 @@ export const MOTIF_STYLES = [
   'arch',
 ] as const;
 export type MotifStyle = (typeof MOTIF_STYLES)[number];
-
-export const TRADITIONS = [
-  'hindu',
-  'christian',
-  'jewish',
-  'muslim',
-  'interfaith',
-] as const;
-export type Tradition = (typeof TRADITIONS)[number];
 
 export const CONTRAST_PRESET_IDS = [
   'inherit',
@@ -124,6 +124,9 @@ export interface Invitation {
   hero_image_url?: string | null;
   motif_style: MotifStyle;
   tradition?: Tradition | null;
+  region?: Region | null;
+  tier?: Tier;
+  custom_domain?: string | null;
   custom_tokens?: CustomColorTokens | null;
   default_locale: LocaleCode;
   supported_locales: LocaleCode[];
@@ -248,6 +251,16 @@ export const invitationFormSchema = z.object({
   hero_image_url: z.string().optional().nullable().or(z.literal('')),
   motif_style: z.enum(MOTIF_STYLES),
   tradition: z.enum(TRADITIONS).optional().nullable().or(z.literal('')),
+  region: z.enum(REGIONS).optional().nullable().or(z.literal('')),
+  tier: z.enum(TIERS).optional(),
+  custom_domain: z
+    .string()
+    .trim()
+    .max(253, 'Domain name is too long')
+    .regex(/^([a-z0-9-]+\.)+[a-z]{2,}$/i, 'Enter a valid domain (e.g. riyaandarjun.com)')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   custom_tokens: customColorTokensSchema,
   default_locale: z.enum(LOCALE_CODES),
   supported_locales: z.array(z.enum(LOCALE_CODES)).min(1, 'Enable at least one language'),

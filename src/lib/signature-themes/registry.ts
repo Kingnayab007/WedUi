@@ -5,16 +5,15 @@ import {
   pickBestInk,
 } from '@/lib/themes/contrast';
 import { FONT_PAIRING_MAP, FONT_PAIRINGS, type FontPairing } from '@/lib/templates/fonts';
+import {
+  type Region,
+  type Tradition,
+} from '@/lib/catalog/traditions';
 
 export type OpeningType = 'doors' | 'curtains' | 'envelope';
 export type ScratchEffect = 'fireworks' | 'pearls' | 'gold-dust';
-export type CulturalTradition =
-  | 'hindu'
-  | 'islamic'
-  | 'sikh'
-  | 'christian'
-  | 'classic'
-  | 'regional';
+/** @deprecated Use shared `Tradition` from `@/lib/catalog/traditions`. */
+export type CulturalTradition = Tradition;
 
 export interface SignatureEvent {
   name: string;
@@ -43,7 +42,8 @@ export interface SignatureTheme {
   slug: string;
   name: string;
   subtitle: string;
-  tradition: CulturalTradition;
+  tradition: Tradition;
+  region?: Region | null;
   traditionLabel: string;
   tierLabel: 'Signature' | 'Grand' | 'Heritage';
   openingType: OpeningType;
@@ -259,8 +259,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'mukhmal-nikah',
     name: 'Mukhmal',
     subtitle: 'Deep burgundy velvet drapes, chandelier glow & fireworks scratch-reveal',
-    tradition: 'islamic',
-    traditionLabel: 'Islamic / Nikah',
+    tradition: 'muslim',
+    traditionLabel: 'Muslim / Nikah',
     tierLabel: 'Heritage',
     openingType: 'curtains',
     openingLabel: 'Velvet Drape Curtains',
@@ -344,8 +344,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'gulnaar-rose',
     name: 'Gulnaar',
     subtitle: 'Soft blush-rose wax-sealed envelope with pearl-sparkle date reveal',
-    tradition: 'islamic',
-    traditionLabel: 'Islamic / Baat Pakki',
+    tradition: 'muslim',
+    traditionLabel: 'Muslim / Baat Pakki',
     tierLabel: 'Grand',
     openingType: 'envelope',
     openingLabel: 'Wax-Sealed Envelope',
@@ -426,8 +426,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'zaytoon-olive',
     name: 'Zaytoon',
     subtitle: 'Cream, olive & antique gold envelope with botanical wax seal',
-    tradition: 'islamic',
-    traditionLabel: 'Islamic / Nikah',
+    tradition: 'muslim',
+    traditionLabel: 'Muslim / Nikah',
     tierLabel: 'Grand',
     openingType: 'envelope',
     openingLabel: 'Olive Wax-Seal Envelope',
@@ -508,6 +508,7 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     name: 'Anand Karaj',
     subtitle: 'Interactive Four Laavan guide, Gurdwara etiquette & saffron-gold doors',
     tradition: 'sikh',
+    region: 'punjabi',
     traditionLabel: 'Sikh / Anand Karaj',
     tierLabel: 'Heritage',
     openingType: 'doors',
@@ -592,8 +593,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'ivory-swan',
     name: 'Ivory Swan',
     subtitle: 'Pearl-ivory wax-sealed old-money aesthetic with lace serif grace',
-    tradition: 'classic',
-    traditionLabel: 'Modern Classic',
+    tradition: 'interfaith',
+    traditionLabel: 'Interfaith / Classic',
     tierLabel: 'Signature',
     openingType: 'envelope',
     openingLabel: 'Pearl Stationery Envelope',
@@ -754,7 +755,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'kanjivaram-kalyanam',
     name: 'Kalyanam',
     subtitle: 'Temple-border Kanjivaram crimson & mango-gold doors for South Indian weddings',
-    tradition: 'regional',
+    tradition: 'hindu',
+    region: 'south-indian',
     traditionLabel: 'South Indian',
     tierLabel: 'Heritage',
     openingType: 'doors',
@@ -836,7 +838,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'bengal-alpana',
     name: 'Sindoor & Alpana',
     subtitle: 'Ivory linen, alta-red Alpana motifs & grand velvet curtains',
-    tradition: 'regional',
+    tradition: 'hindu',
+    region: 'bengali',
     traditionLabel: 'Bengali Biye',
     tierLabel: 'Grand',
     openingType: 'curtains',
@@ -919,7 +922,8 @@ const RAW_SIGNATURE_THEMES: RawSignatureSpec[] = [
     slug: 'paithani-rajwada',
     name: 'Paithani Rajwada',
     subtitle: 'Peacock-plum Paithani gold drapes with Mangalashtak guide',
-    tradition: 'regional',
+    tradition: 'hindu',
+    region: 'marathi',
     traditionLabel: 'Marathi Lagna',
     tierLabel: 'Heritage',
     openingType: 'curtains',
@@ -1003,12 +1007,11 @@ export function getSignatureThemeBySlug(slug: string): SignatureTheme | undefine
   return SIGNATURE_THEMES.find((t) => t.slug === slug);
 }
 
-export const TRADITION_FILTERS: { id: 'all' | CulturalTradition; label: string }[] = [
-  { id: 'all', label: 'All Experiences' },
-  { id: 'hindu', label: 'Hindu / Vivah' },
-  { id: 'islamic', label: 'Islamic / Nikah' },
-  { id: 'sikh', label: 'Sikh / Anand Karaj' },
-  { id: 'christian', label: 'Christian / Vows' },
-  { id: 'regional', label: 'Regional Heritage' },
-  { id: 'classic', label: 'Modern Classic' },
+export const TRADITION_FILTERS: { id: 'all' | Tradition; label: string }[] = [
+  { id: 'all', label: 'All Religions' },
+  { id: 'hindu', label: 'Hindu' },
+  { id: 'muslim', label: 'Muslim' },
+  { id: 'sikh', label: 'Sikh' },
+  { id: 'christian', label: 'Christian' },
+  { id: 'interfaith', label: 'Interfaith / Classic' },
 ];

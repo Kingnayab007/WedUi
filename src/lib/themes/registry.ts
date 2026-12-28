@@ -355,7 +355,37 @@ export const TRADITION_PROFILES: Record<Tradition, TraditionThemeProfile> = {
     masterTheme: 'royal-traditional',
     ceremonyPreset: 'mehendi-emerald',
     description:
-      'Emerald garden lawns, geometric arabesque & the mahr ceremony, followed by walima.',
+      'Emerald garden lawns, geometric arabesque & the mahr ceremony, followed by walima. No deity imagery.',
+  },
+  sikh: {
+    id: 'sikh',
+    label: 'Sikh · Anand Karaj',
+    tagline: 'Scalloped floral arches, warm saffron & ivory silk',
+    motif: 'arch',
+    masterTheme: 'royal-traditional',
+    ceremonyPreset: 'haldi-marigold',
+    description:
+      'Peaceful Anand Karaj celebration with floral archways, saffron gold, and family blessings. No deity imagery.',
+  },
+  buddhist: {
+    id: 'buddhist',
+    label: 'Buddhist · Courtyard',
+    tagline: 'Serene lotus motifs, calm linen & quiet lantern light',
+    motif: 'floral',
+    masterTheme: 'minimalist-luxury',
+    ceremonyPreset: 'ivory-elegance',
+    description:
+      'Mindful celebration inspired by lotus courtyards, warm earth tones, and gentle blessings.',
+  },
+  jain: {
+    id: 'jain',
+    label: 'Jain · Toran',
+    tagline: 'Delicate toran borders, pearl ivory & antique gold',
+    motif: 'minimal-frame',
+    masterTheme: 'minimalist-luxury',
+    ceremonyPreset: 'ivory-elegance',
+    description:
+      'Graceful ahimsa-first celebration framed by fine toran geometry, ivory linen, and soft gold.',
   },
   interfaith: {
     id: 'interfaith',

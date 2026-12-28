@@ -7,6 +7,7 @@ export const SEED_INVITATIONS: Invitation[] = [
     category: 'wedding',
     status: 'published',
     tradition: 'hindu',
+    region: 'bengali',
     master_theme: 'minimalist-luxury',
     hero_image_url: null,
     motif_style: 'mandap',

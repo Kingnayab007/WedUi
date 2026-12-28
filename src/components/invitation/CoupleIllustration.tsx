@@ -72,11 +72,28 @@ export function CoupleIllustration({
       case 'muslim':
         return (
           <g stroke="var(--accent-primary)" fill="none" strokeWidth="2">
-            {/* Minaret arch */}
+            {/* Minaret arch (no deity imagery) */}
             <path d="M98 204 L98 130 Q98 92 160 84 Q222 92 222 130 L222 204" />
             {/* Crescent finial */}
             <path d="M170 44 A12 12 0 1 0 170 68 A9 9 0 1 1 170 44 Z" />
             <circle cx="156" cy="52" r="2.5" fill="var(--accent-primary)" />
+          </g>
+        );
+      case 'sikh':
+        return (
+          <g stroke="var(--accent-primary)" fill="none" strokeWidth="2">
+            {/* Scalloped Darbar archway (no deity imagery) */}
+            <path d="M96 204 L96 126 Q112 104 128 112 Q144 88 160 80 Q176 88 192 112 Q208 104 224 126 L224 204" />
+            <path d="M112 204 L112 136 Q128 116 160 100 Q192 116 208 136 L208 204" opacity="0.55" />
+          </g>
+        );
+      case 'buddhist':
+      case 'jain':
+        return (
+          <g stroke="var(--accent-primary)" fill="none" strokeWidth="2">
+            {/* Toran / lotus courtyard arch */}
+            <path d="M98 204 L98 128 Q98 92 160 88 Q222 92 222 128 L222 204" />
+            <path d="M130 92 Q145 78 160 72 Q175 78 190 92" opacity="0.7" />
           </g>
         );
       default:
@@ -94,11 +111,11 @@ export function CoupleIllustration({
 
   // -- Groom figure ----------------------------------------------------------
   const groomAttire: Attire =
-    t === 'hindu' || t === 'muslim' ? 'ethnic' : 'suit';
+    t === 'hindu' || t === 'muslim' || t === 'sikh' || t === 'jain' ? 'ethnic' : 'suit';
 
   // -- Bride figure ----------------------------------------------------------
-  const brideVeil = t === 'christian' || t === 'interfaith' || t === 'jewish';
-  const brideDupatta = t === 'muslim' || t === 'hindu';
+  const brideVeil = t === 'christian' || t === 'interfaith' || t === 'jewish' || t === 'buddhist';
+  const brideDupatta = t === 'muslim' || t === 'hindu' || t === 'sikh' || t === 'jain';
 
   const groom = (() => {
     const head = <circle cx="132" cy="88" r="14" />;

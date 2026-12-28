@@ -7,6 +7,8 @@ import type {
 } from '@/types/invitation';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server';
+import { normalizeRegion, normalizeTradition } from '@/lib/catalog/traditions';
+import { normalizeTier } from '@/lib/catalog/tiers';
 import { readLocalInvitations, writeLocalInvitations } from './local-store';
 
 function sortEvents(events: InvitationEvent[]): InvitationEvent[] {
@@ -23,7 +25,10 @@ function mapSupabaseInvitation(row: Record<string, unknown>): Invitation {
     master_theme: row.master_theme as Invitation['master_theme'],
     hero_image_url: (row.hero_image_url as string | null) ?? null,
     motif_style: (row.motif_style as Invitation['motif_style']) ?? 'none',
-    tradition: (row.tradition as Invitation['tradition']) ?? null,
+    tradition: normalizeTradition(row.tradition),
+    region: normalizeRegion(row.region),
+    tier: normalizeTier(row.tier),
+    custom_domain: (row.custom_domain as string | null) ?? null,
     custom_tokens: (row.custom_tokens as Invitation['custom_tokens']) ?? null,
     default_locale: (row.default_locale as Invitation['default_locale']) ?? 'en',
     supported_locales: (row.supported_locales as Invitation['supported_locales']) ?? ['en'],
@@ -188,7 +193,10 @@ export async function saveInvitation(
       master_theme: input.master_theme,
       hero_image_url: input.hero_image_url || null,
       motif_style: input.motif_style,
-      tradition: input.tradition || null,
+      tradition: normalizeTradition(input.tradition),
+      region: normalizeRegion(input.region),
+      tier: normalizeTier(input.tier),
+      custom_domain: input.custom_domain?.trim() || null,
       custom_tokens: input.custom_tokens ?? null,
       default_locale: input.default_locale,
       supported_locales: input.supported_locales,
@@ -259,7 +267,10 @@ export async function saveInvitation(
       master_theme: input.master_theme,
       hero_image_url: input.hero_image_url || null,
       motif_style: input.motif_style,
-      tradition: input.tradition || null,
+      tradition: normalizeTradition(input.tradition),
+      region: normalizeRegion(input.region),
+      tier: normalizeTier(input.tier),
+      custom_domain: input.custom_domain?.trim() || null,
       custom_tokens: input.custom_tokens ?? null,
       default_locale: input.default_locale,
       supported_locales: input.supported_locales,
@@ -284,7 +295,10 @@ export async function saveInvitation(
     master_theme: input.master_theme,
     hero_image_url: input.hero_image_url || null,
     motif_style: input.motif_style,
-    tradition: input.tradition || null,
+    tradition: normalizeTradition(input.tradition),
+    region: normalizeRegion(input.region),
+    tier: normalizeTier(input.tier),
+    custom_domain: input.custom_domain?.trim() || null,
     custom_tokens: input.custom_tokens ?? null,
     default_locale: input.default_locale,
     supported_locales: input.supported_locales,
@@ -353,6 +367,9 @@ export async function duplicateInvitation(id: string): Promise<Invitation | null
     hero_image_url: source.hero_image_url ?? '',
     motif_style: source.motif_style,
     tradition: source.tradition ?? undefined,
+    region: source.region ?? undefined,
+    tier: normalizeTier(source.tier),
+    custom_domain: source.custom_domain ?? undefined,
     custom_tokens: source.custom_tokens ?? undefined,
     default_locale: source.default_locale,
     supported_locales: source.supported_locales,

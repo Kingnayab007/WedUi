@@ -29,6 +29,7 @@ import {
   INVITATION_CATEGORIES,
   INVITATION_STATUSES,
   LOCALE_CODES,
+  REGIONS,
   invitationFormSchema,
   type ContrastPresetId,
   type Invitation,
@@ -36,8 +37,11 @@ import {
   type LocaleCode,
   type MasterThemeId,
   type MotifStyle,
+  type Region,
   type Tradition,
 } from '@/types/invitation';
+import { REGION_LABELS } from '@/lib/catalog/traditions';
+import { TIER_LIST, type Tier } from '@/lib/catalog/tiers';
 import {
   CONTRAST_PRESET_LIST,
   MASTER_THEME_LIST,
@@ -134,6 +138,9 @@ export function InvitationBuilder({
         hero_image_url: initialInvitation.hero_image_url ?? '',
         motif_style: initialInvitation.motif_style,
         tradition: initialInvitation.tradition ?? undefined,
+        region: initialInvitation.region ?? undefined,
+        tier: initialInvitation.tier ?? 'signature',
+        custom_domain: initialInvitation.custom_domain ?? '',
         custom_tokens: initialInvitation.custom_tokens ?? undefined,
         default_locale: initialInvitation.default_locale,
         supported_locales: initialInvitation.supported_locales,
@@ -253,6 +260,9 @@ export function InvitationBuilder({
       hero_image_url: watched.hero_image_url || null,
       motif_style: watched.motif_style,
       tradition: watched.tradition || null,
+      region: watched.region || null,
+      tier: watched.tier ?? 'signature',
+      custom_domain: watched.custom_domain || null,
       custom_tokens: watched.custom_tokens ?? null,
       default_locale: watched.default_locale,
       supported_locales: watched.supported_locales,
@@ -810,6 +820,87 @@ export function InvitationBuilder({
                         </button>
                       );
                     })}
+                  </div>
+                  <div className="border-t border-[#EFE9DE] pt-4">
+                    <label
+                      htmlFor="invitation-region"
+                      className="block text-xs font-semibold text-[#1F1A17]"
+                    >
+                      Regional Heritage (optional, separate from religion)
+                    </label>
+                    <p className="mt-0.5 text-[11px] text-[#8A8073]">
+                      Pair any religion with regional styling such as South Indian, Bengali, Marathi, Punjabi, or Goan.
+                    </p>
+                    <select
+                      id="invitation-region"
+                      value={watched.region ?? ''}
+                      onChange={(e) =>
+                        form.setValue(
+                          'region',
+                          (e.target.value || undefined) as Region | undefined,
+                          { shouldDirty: true }
+                        )
+                      }
+                      className="mt-2 h-10 w-full max-w-xs rounded-xl border border-[#DDD4C6] bg-[#FAF8F5] px-3 text-sm outline-none focus:border-[#8C6828]"
+                    >
+                      <option value="">Not specified</option>
+                      {REGIONS.map((reg) => (
+                        <option key={reg} value={reg}>
+                          {REGION_LABELS[reg]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="border-t border-[#EFE9DE] pt-4">
+                    <p className="text-xs font-semibold text-[#1F1A17]">
+                      Plan Tier (enforced server-side)
+                    </p>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                      {TIER_LIST.map((t) => {
+                        const selected = (watched.tier ?? 'signature') === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() =>
+                              form.setValue('tier', t.id as Tier, { shouldDirty: true })
+                            }
+                            className={`rounded-xl border-2 p-3 text-left transition cursor-pointer ${
+                              selected
+                                ? 'border-[#7B112D] bg-[#FBF6EC]'
+                                : 'border-transparent bg-[#FAF8F5] hover:border-[#C9BBA5]'
+                            }`}
+                          >
+                            <span className="text-xs font-bold uppercase tracking-wider text-[#7B112D]">
+                              {t.label}
+                            </span>
+                            <p className="mt-1 text-[11px] leading-snug text-[#5C534A]">
+                              {t.tagline}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {(watched.tier ?? 'signature') === 'bespoke' && (
+                      <div className="mt-3">
+                        <label
+                          htmlFor="custom-domain"
+                          className="block text-xs font-semibold text-[#1F1A17]"
+                        >
+                          Custom Domain (Bespoke)
+                        </label>
+                        <input
+                          id="custom-domain"
+                          type="text"
+                          placeholder="e.g. riyaandarjun.com"
+                          value={watched.custom_domain ?? ''}
+                          onChange={(e) =>
+                            form.setValue('custom_domain', e.target.value, { shouldDirty: true })
+                          }
+                          className="mt-1.5 h-10 w-full max-w-sm rounded-xl border border-[#DDD4C6] bg-[#FAF8F5] px-3 text-sm outline-none focus:border-[#7B112D]"
+                        />
+                      </div>
+                    )}
                   </div>
                 </section>
 

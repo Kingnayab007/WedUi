@@ -10,6 +10,7 @@ import {
   type InvitationFormValues,
   type InvitationStatus,
 } from '@/types/invitation';
+import { enforceTierLimits } from '@/lib/catalog/tiers';
 import {
   deleteInvitation,
   duplicateInvitation,
@@ -83,6 +84,16 @@ export async function saveInvitationAction(
       ok: false,
       error: firstIssue ? `${firstIssue.path.join('.')}: ${firstIssue.message}` : 'Invalid input',
     };
+  }
+
+  const tierError = enforceTierLimits({
+    tier: parsed.data.tier,
+    supported_locales: parsed.data.supported_locales,
+    events: parsed.data.events,
+    custom_domain: parsed.data.custom_domain,
+  });
+  if (tierError) {
+    return { ok: false, error: tierError };
   }
 
   const available = await isSlugAvailable(parsed.data.slug, parsed.data.id);

@@ -6,9 +6,13 @@ import { CopyPlus, DoorOpen, MailOpen, Pencil, Sparkles, Theater } from 'lucide-
 import {
   SIGNATURE_THEMES,
   TRADITION_FILTERS,
-  type CulturalTradition,
   type SignatureTheme,
 } from '@/lib/signature-themes/registry';
+import {
+  REGION_LABELS,
+  type Region,
+  type Tradition,
+} from '@/lib/catalog/traditions';
 import { DynamicFontLoader } from '@/components/templates/DynamicFontLoader';
 import { TemplateMotifSvg } from '@/components/templates/TemplateMotifSvg';
 
@@ -17,9 +21,16 @@ interface SignatureCatalogClientProps {
 }
 
 export function SignatureCatalogClient({ themes = SIGNATURE_THEMES }: SignatureCatalogClientProps) {
-  const [filter, setFilter] = useState<'all' | CulturalTradition>('all');
-  const shown =
-    filter === 'all' ? themes : themes.filter((t) => t.tradition === filter);
+  const [filter, setFilter] = useState<'all' | Tradition>('all');
+  const [regionFilter, setRegionFilter] = useState<'all' | Region>('all');
+  const availableRegions = Array.from(
+    new Set(themes.map((t) => t.region).filter((r): r is Region => Boolean(r)))
+  );
+  const shown = themes.filter((t) => {
+    if (filter !== 'all' && t.tradition !== filter) return false;
+    if (regionFilter !== 'all' && t.region !== regionFilter) return false;
+    return true;
+  });
 
   const openingIcon = (type: string) => {
     if (type === 'doors') return <DoorOpen className="h-3.5 w-3.5" />;
@@ -31,8 +42,8 @@ export function SignatureCatalogClient({ themes = SIGNATURE_THEMES }: SignatureC
     <div>
       <DynamicFontLoader pairings={themes.map((t) => t.fontPairing)} />
 
-      {/* Cultural Filter Pills */}
-      <div className="mb-8 flex flex-wrap gap-2">
+      {/* Religion Filter Pills */}
+      <div className="mb-3 flex flex-wrap gap-2">
         {TRADITION_FILTERS.map((f) => {
           const active = filter === f.id;
           const count =
@@ -55,6 +66,43 @@ export function SignatureCatalogClient({ themes = SIGNATURE_THEMES }: SignatureC
           );
         })}
       </div>
+
+      {/* Region Filter Pills (kept separate from religion) */}
+      {availableRegions.length > 0 && (
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8C6828]">
+            Region:
+          </span>
+          <button
+            type="button"
+            onClick={() => setRegionFilter('all')}
+            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+              regionFilter === 'all'
+                ? 'bg-[#8C6828] text-white'
+                : 'border border-[#DDD4C6] bg-white text-[#5C534A] hover:bg-[#F4EFE7]'
+            }`}
+          >
+            All Regions
+          </button>
+          {availableRegions.map((reg) => {
+            const active = regionFilter === reg;
+            return (
+              <button
+                key={reg}
+                type="button"
+                onClick={() => setRegionFilter(reg)}
+                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-[#8C6828] text-white'
+                    : 'border border-[#DDD4C6] bg-white text-[#5C534A] hover:bg-[#F4EFE7]'
+                }`}
+              >
+                {REGION_LABELS[reg]}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Cards Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

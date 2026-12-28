@@ -546,10 +546,13 @@ body {
     animation: aura-card-slide-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  [data-tradition="muslim"] [data-card-reveal].aura-card {
+  [data-tradition="muslim"] [data-card-reveal].aura-card,
+  [data-tradition="sikh"] [data-card-reveal].aura-card {
     animation: aura-card-slide-left 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  [data-tradition="buddhist"] [data-card-reveal].aura-card,
+  [data-tradition="jain"] [data-card-reveal].aura-card,
   [data-tradition="interfaith"] [data-card-reveal].aura-card,
   [data-card-reveal].aura-card {
     animation: aura-card-slide-arch 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;

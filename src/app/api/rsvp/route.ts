@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth';
+import { getInvitationBySlug } from '@/lib/data/repository';
+import { hasTierFeature, normalizeTier } from '@/lib/catalog/tiers';
 import {
   createRsvp,
   deleteRsvp,
@@ -121,6 +123,16 @@ export async function POST(request: NextRequest) {
     }
 
     const invitationSlug = parsed.data.invitation_slug || deriveSlug(parsed.data.theme);
+
+    // Server-side tier enforcement: block RSVP submissions for Essential-tier invitations.
+    const matchedInvitation = await getInvitationBySlug(invitationSlug).catch(() => null);
+    if (matchedInvitation && !hasTierFeature(normalizeTier(matchedInvitation.tier), 'rsvp')) {
+      return NextResponse.json(
+        { error: 'RSVP is not enabled on the Essential tier for this invitation.' },
+        { status: 403 }
+      );
+    }
+
     const limit = checkRateLimit(getClientKey(request, invitationSlug));
     if (!limit.allowed) {
       return NextResponse.json(

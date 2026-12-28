@@ -1,6 +1,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Invitation } from '@/types/invitation';
+import { normalizeRegion, normalizeTradition } from '@/lib/catalog/traditions';
+import { normalizeTier } from '@/lib/catalog/tiers';
 import { SEED_INVITATIONS } from './seed';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -18,8 +20,14 @@ export async function readLocalInvitations(): Promise<Invitation[]> {
     const raw = await fs.readFile(DATA_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as Invitation[];
     if (Array.isArray(parsed)) {
-      memoryFallback = parsed;
-      return parsed;
+      const normalized = parsed.map((inv) => ({
+        ...inv,
+        tradition: normalizeTradition(inv.tradition),
+        region: normalizeRegion(inv.region),
+        tier: normalizeTier(inv.tier),
+      }));
+      memoryFallback = normalized;
+      return normalized;
     }
   } catch {
     // File does not exist yet or filesystem is read-only (e.g. serverless)
