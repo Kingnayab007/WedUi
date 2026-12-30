@@ -27,6 +27,8 @@ export interface DesignV2Spec {
     doorAccent: string;
     sealColor: string;
   };
+  /** Optional bespoke local watercolor background image path */
+  image?: string;
   /** Explicitly flag designs that must avoid deity imagery (Sikh & Muslim). */
   noDeityImagery: boolean;
   blessing: {
@@ -61,6 +63,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'kashi-ghat',
     name: 'Kashi Ghat',
     subtitle: 'Sandstone river steps, marigold glow & carved royal doors at dusk',
+    image: '/images/previews/kashi-ghat.jpg',
     tradition: 'hindu',
     region: 'pan-indian',
     tier: 'royal',
@@ -107,6 +110,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'sarovar-dawn',
     name: 'Sarovar Dawn',
     subtitle: 'Quiet morning gold over still water, pearl ivory & scalloped darbar doors',
+    image: '/images/previews/sarovar-dawn.jpg',
     tradition: 'sikh',
     region: 'punjabi',
     tier: 'royal',
@@ -153,6 +157,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'noor-mahal',
     name: 'Noor Mahal',
     subtitle: 'Emerald velvet curtains, Lucknawi jali geometry & candlelit antique gold',
+    image: '/images/previews/noor-mahal.jpg',
     tradition: 'muslim',
     region: 'lucknowi',
     tier: 'royal',
@@ -199,6 +204,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'stained-glass',
     name: 'Stained Glass',
     subtitle: 'Cathedral sapphire light, rose-window geometry & leaded amber accents',
+    image: '/images/previews/stained-glass.jpg',
     tradition: 'christian',
     region: 'international',
     tier: 'signature',
@@ -245,6 +251,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'white-chapel',
     name: 'White Chapel',
     subtitle: 'Sun-bleached Goan limewash, coastal olive sage & calm paper envelope',
+    image: '/images/previews/white-chapel.jpg',
     tradition: 'christian',
     region: 'goan',
     tier: 'essential',
@@ -290,6 +297,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'chuppah-grove',
     name: 'Chuppah Grove',
     subtitle: 'Olive-branch curtains, twilight navy & warm champagne candlelight',
+    image: '/images/previews/chuppah-grove.jpg',
     tradition: 'jewish',
     region: 'international',
     tier: 'signature',
@@ -336,6 +344,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'bodhi-courtyard',
     name: 'Bodhi Courtyard',
     subtitle: 'Tranquil lotus linen, warm sandstone & gentle paper envelope reveal',
+    image: '/images/previews/bodhi-courtyard.jpg',
     tradition: 'buddhist',
     region: 'pan-indian',
     tier: 'essential',
@@ -381,6 +390,7 @@ export const DESIGNS_V2_SPECS: DesignV2Spec[] = [
     slug: 'jain-toran',
     name: 'Jain Toran',
     subtitle: 'Antique-gold toran doors, maroon silk blocking & serene pearl ivory cards',
+    image: '/images/previews/jain-toran.jpg',
     tradition: 'jain',
     region: 'pan-indian',
     tier: 'royal',

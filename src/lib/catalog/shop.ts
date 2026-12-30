@@ -16,8 +16,16 @@ export interface Listing {
 export const LISTINGS: Record<string, Listing> = {
   udaipur: { image: '/images/udaipur/hero-palace-arch.jpg' },
   phulkari: { image: '/images/phulkari/hero-haveli.jpg' },
-  // Example:
-  // 'design:noor-mahal': { price: 4999, badge: 'New', comingSoon: false, image: '/images/previews/noor-mahal.jpg' },
+  royal: { image: '/images/previews/royal-palace.jpg' },
+  templates: { image: '/images/previews/classic-templates.jpg' },
+  'design:kashi-ghat': { image: '/images/previews/kashi-ghat.jpg' },
+  'design:sarovar-dawn': { image: '/images/previews/sarovar-dawn.jpg' },
+  'design:noor-mahal': { image: '/images/previews/noor-mahal.jpg' },
+  'design:stained-glass': { image: '/images/previews/stained-glass.jpg' },
+  'design:white-chapel': { image: '/images/previews/white-chapel.jpg' },
+  'design:chuppah-grove': { image: '/images/previews/chuppah-grove.jpg' },
+  'design:bodhi-courtyard': { image: '/images/previews/bodhi-courtyard.jpg' },
+  'design:jain-toran': { image: '/images/previews/jain-toran.jpg' },
 };
 
 export const FEATURE_LABELS: Record<TierFeature, string> = {

@@ -13,6 +13,7 @@ import {
   type Region,
   type Tradition,
 } from '@/lib/catalog/traditions';
+import '@/components/atelier/atelier.css';
 import { DynamicFontLoader } from '@/components/templates/DynamicFontLoader';
 import { TemplateMotifSvg } from '@/components/templates/TemplateMotifSvg';
 
@@ -109,20 +110,22 @@ export function SignatureCatalogClient({ themes = SIGNATURE_THEMES }: SignatureC
         {shown.map((theme) => (
           <div
             key={theme.slug}
-            className="group flex flex-col overflow-hidden rounded-3xl border border-[#E5DED2] bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+            className="at-card-depth at-scroll-rise group flex flex-col overflow-hidden rounded-3xl border border-[#E5DED2] bg-white"
           >
             {/* Visual Preview Header */}
             <Link
               href={`/signature-themes/${theme.slug}`}
-              className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden p-6 text-center"
+              className="at-card-light relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden p-6 text-center"
               style={{ backgroundColor: theme.palette.bgPage, color: theme.palette.textPrimary }}
             >
-              <TemplateMotifSvg
-                motif={theme.motif}
-                color={theme.palette.accentPrimary}
-                opacity={theme.isDark ? 0.16 : 0.11}
-                uid={`cat-${theme.slug}`}
-              />
+              <div className="at-img-transition absolute inset-0">
+                <TemplateMotifSvg
+                  motif={theme.motif}
+                  color={theme.palette.accentPrimary}
+                  opacity={theme.isDark ? 0.2 : 0.13}
+                  uid={`cat-${theme.slug}`}
+                />
+              </div>
 
               <div
                 className="relative z-10 flex h-full w-full flex-col items-center justify-center rounded-t-[999px] rounded-b-xl border-2 px-4 py-5 transition-transform duration-300 group-hover:scale-[1.02]"

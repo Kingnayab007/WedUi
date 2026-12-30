@@ -36,20 +36,20 @@ export default async function DesignsGalleryPage({
   }).map(hydrateDesignV2);
 
   return (
-    <div className="min-h-screen bg-[#FBF6EC] text-[#231815]">
+    <div className="min-h-screen bg-[#FAF8F4] text-[#231815]">
       <SiteHeader />
 
       {/* Phase 3 Color-Blocked Maroon Header */}
       <ColorBlockedSection tone="maroon" className="at-cinematic-light py-14 sm:py-20">
         <div className="relative z-10 max-w-3xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F8E29E]/45 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F8E29E]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2DC9B]/45 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2DC9B]">
             <Sparkles className="h-3.5 w-3.5" />
             8 Data-Driven Designs • Color-Blocked &amp; 3D Suite
           </span>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
             Heritage Design Collection
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#FBF6EC]/90 sm:text-base">
+          <p className="mt-3 text-sm leading-relaxed text-[#FAF8F4]/90 sm:text-base">
             Every design is pure structured data — palette, fonts, motif, opening transition, and tier — rendered through one reusable 3D depth engine with WCAG-verified contrast and respectful non-deity Sikh &amp; Muslim iconography.
           </p>
         </div>
@@ -59,13 +59,13 @@ export default async function DesignsGalleryPage({
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="space-y-3 rounded-2xl border border-[#DFD2BD] bg-white p-5 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="w-20 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8C6828]">
+            <span className="w-20 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8A6518]">
               Tier
             </span>
             <Link
               href={{ query: { ...q, tier: undefined } }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                !tier ? 'bg-[#7B112D] text-[#F8E29E]' : 'border border-[#DDD4C6] text-[#5C534A] hover:bg-[#F4EFE7]'
+                !tier ? 'bg-[#0E1E3A] text-[#F2DC9B]' : 'border border-[#DDD4C6] text-[#4D5C70] hover:bg-[#F4EFE7]'
               }`}
             >
               All Tiers
@@ -75,7 +75,7 @@ export default async function DesignsGalleryPage({
                 key={t}
                 href={{ query: { ...q, tier: t } }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                  tier === t ? 'bg-[#7B112D] text-[#F8E29E]' : 'border border-[#DDD4C6] text-[#5C534A] hover:bg-[#F4EFE7]'
+                  tier === t ? 'bg-[#0E1E3A] text-[#F2DC9B]' : 'border border-[#DDD4C6] text-[#4D5C70] hover:bg-[#F4EFE7]'
                 }`}
               >
                 {t}
@@ -84,13 +84,13 @@ export default async function DesignsGalleryPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="w-20 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8C6828]">
+            <span className="w-20 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8A6518]">
               Religion
             </span>
             <Link
               href={{ query: { ...q, religion: undefined } }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                !religion ? 'bg-[#0F4C45] text-[#FBF6EC]' : 'border border-[#DDD4C6] text-[#5C534A] hover:bg-[#F4EFE7]'
+                !religion ? 'bg-[#2A4365] text-[#FAF8F4]' : 'border border-[#DDD4C6] text-[#4D5C70] hover:bg-[#F4EFE7]'
               }`}
             >
               All Religions
@@ -100,7 +100,7 @@ export default async function DesignsGalleryPage({
                 key={r}
                 href={{ query: { ...q, religion: r } }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  religion === r ? 'bg-[#0F4C45] text-[#FBF6EC]' : 'border border-[#DDD4C6] text-[#5C534A] hover:bg-[#F4EFE7]'
+                  religion === r ? 'bg-[#2A4365] text-[#FAF8F4]' : 'border border-[#DDD4C6] text-[#4D5C70] hover:bg-[#F4EFE7]'
                 }`}
               >
                 {TRADITION_LABELS[r]}
@@ -111,7 +111,7 @@ export default async function DesignsGalleryPage({
 
         {/* Cards Grid */}
         {shown.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-[#D6CCBC] bg-white p-12 text-center text-sm text-[#5C534A]">
+          <div className="mt-8 rounded-2xl border border-dashed border-[#D6CCBC] bg-white p-12 text-center text-sm text-[#4D5C70]">
             No designs match this filter. Try another religion or tier.
           </div>
         ) : (
@@ -123,14 +123,29 @@ export default async function DesignsGalleryPage({
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#DFD2BD] bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
               >
                 <div
-                  className="flex aspect-[4/3] flex-col items-center justify-center p-5 text-center"
+                  className="at-card-light relative flex aspect-[16/10] flex-col items-center justify-center overflow-hidden p-5 text-center"
                   style={{
                     backgroundColor: themeAdapter.palette.bgPage,
                     color: themeAdapter.palette.textPrimary,
                   }}
                 >
+                  {spec.image && (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={spec.image}
+                        alt={`${spec.name} preview`}
+                        loading="lazy"
+                        className="at-img-transition absolute inset-0 h-full w-full object-cover"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/20"
+                      />
+                    </>
+                  )}
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                    className="relative z-10 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-xs"
                     style={{
                       backgroundColor: themeAdapter.palette.accentPrimary,
                       color: themeAdapter.palette.textOnAccent,
@@ -139,23 +154,31 @@ export default async function DesignsGalleryPage({
                     {TIER_FEATURES[spec.tier].label}
                   </span>
                   <h2
-                    className="mt-3 text-2xl font-semibold"
+                    className={`relative z-10 mt-2.5 text-2xl font-semibold ${
+                      spec.image ? 'text-[#FAF8F4] drop-shadow-md' : ''
+                    }`}
                     style={{ fontFamily: themeAdapter.fontPairing.displayCss }}
                   >
                     {spec.name}
                   </h2>
-                  <p className="mt-1 text-[11px] opacity-80">{spec.openingLabel}</p>
+                  <p
+                    className={`relative z-10 mt-0.5 text-[11px] ${
+                      spec.image ? 'text-[#F2DC9B]' : 'opacity-80'
+                    }`}
+                  >
+                    {spec.openingLabel}
+                  </p>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <p className="text-xs leading-relaxed text-[#5C534A]">{spec.subtitle}</p>
+                  <p className="text-xs leading-relaxed text-[#4D5C70]">{spec.subtitle}</p>
                   <div className="flex items-center justify-between gap-2 text-[10px] font-semibold">
-                    <span className="inline-flex items-center gap-1 text-[#0F4C45]">
+                    <span className="inline-flex items-center gap-1 text-[#2A4365]">
                       {spec.noDeityImagery && <ShieldCheck className="h-3.5 w-3.5" />}
                       {TRADITION_LABELS[spec.tradition]}
                       {spec.region ? ` · ${REGION_LABELS[spec.region]}` : ''}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-[#7B112D] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="h-4 w-4 text-[#0E1E3A] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
                 </div>
               </Link>

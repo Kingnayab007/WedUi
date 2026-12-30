@@ -127,13 +127,33 @@ export function DesignExperience({ spec, theme }: DesignExperienceProps) {
           accentColor={palette.accentPrimary}
           className="min-h-[86svh] flex items-center"
           background={
-            <div className="relative h-full w-full" style={{ backgroundColor: palette.bgPage }}>
-              <TemplateMotifSvg
-                motif={spec.motif}
-                color={palette.accentPrimary}
-                opacity={spec.isDark ? 0.14 : 0.09}
-                uid={`dv2-${spec.slug}`}
-              />
+            <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: palette.bgPage }}>
+              {spec.image ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={spec.image}
+                    alt={`${spec.name} watercolor background`}
+                    className="at-bg-kenburns h-full w-full object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{
+                      background: spec.isDark
+                        ? 'radial-gradient(circle at 50% 45%, rgba(10,16,24,0.34) 0%, rgba(10,16,24,0.68) 100%)'
+                        : 'radial-gradient(circle at 50% 45%, rgba(252,248,241,0.38) 0%, rgba(250,246,240,0.18) 65%, rgba(42,24,20,0.28) 100%)',
+                    }}
+                  />
+                </>
+              ) : (
+                <TemplateMotifSvg
+                  motif={spec.motif}
+                  color={palette.accentPrimary}
+                  opacity={spec.isDark ? 0.14 : 0.09}
+                  uid={`dv2-${spec.slug}`}
+                />
+              )}
             </div>
           }
         >
