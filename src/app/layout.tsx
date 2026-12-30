@@ -16,6 +16,9 @@ import {
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import './globals.css';
+import { CartProvider } from '@/components/shop/CartContext';
+import { CartDrawer } from '@/components/shop/CartDrawer';
+import { PageMotionBar } from '@/components/ui/PageMotionBar';
 
 // English Display & Body Font Pairings (variable fonts omit weight for optimal single-file bundling)
 const cormorant = Cormorant_Garamond({
@@ -136,14 +139,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#FAF8F5',
+  themeColor: '#0E1E3A',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
-      <body className="min-h-screen antialiased bg-[#FAF8F5] text-[#1F1A17] selection:bg-[#8C6828]/20">
-        {children}
+      <body className="min-h-screen antialiased overflow-x-clip bg-[#FAF8F4] text-[#152238] selection:bg-[#D4A64B]/25">
+        <CartProvider>
+          <PageMotionBar />
+          {children}
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );

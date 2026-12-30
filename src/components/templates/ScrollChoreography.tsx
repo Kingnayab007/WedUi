@@ -40,7 +40,7 @@ export function ScrollProgressBar({ color }: ScrollProgressBarProps) {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-x-0 top-16 z-40 h-[3px] w-full bg-black/5 pointer-events-none"
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] w-full bg-black/5 pointer-events-none"
     >
       <div
         className="h-full origin-left transition-transform duration-75 ease-out"

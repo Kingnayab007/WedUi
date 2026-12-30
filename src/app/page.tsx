@@ -26,7 +26,7 @@ export default async function HomePage() {
   const featured = invitations.filter((i) => i.status === 'published').slice(0, 4);
 
   return (
-    <div className="aura-atelier-bg min-h-screen text-[#1F1A17]">
+    <div className="aura-atelier-bg min-h-screen text-[#152238]">
       <SiteHeader />
 
       {/* EDITORIAL SPLIT HERO */}
@@ -34,8 +34,8 @@ export default async function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Copy Column */}
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFC68A] bg-[#FFFDF8] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#5C111E] shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#8C6828]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFC68A] bg-[#FFFDF8] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#0E1E3A] shadow-xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#8A6518]" />
               Bespoke Digital Invitations
             </span>
 
@@ -44,7 +44,7 @@ export default async function HomePage() {
               <span className="aura-gold-headline italic">framed in effortless contrast.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#5C534A] sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4D5C70] sm:text-lg">
               Craft animated Indian &amp; modern digital invitations with carved palace doors, velvet curtains, wax-sealed envelopes, 108 font-rich templates, live WCAG contrast guardrails, and instant RSVP tracking.
             </p>
 
@@ -52,7 +52,7 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/signature-themes"
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[#D4A13B]/70 bg-[#5C111E] px-7 text-sm font-semibold text-[#F8E29E] shadow-[0_12px_30px_rgba(92,17,30,0.22)] transition hover:bg-[#460B16]"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[#D4A13B]/70 bg-[#0E1E3A] px-7 text-sm font-semibold text-[#F2DC9B] shadow-[0_12px_30px_rgba(92,17,30,0.22)] transition hover:bg-[#091428]"
               >
                 <Crown className="h-4 w-4 text-[#F0CE73]" />
                 <span>Explore Signature Themes</span>
@@ -61,15 +61,15 @@ export default async function HomePage() {
 
               <Link
                 href="/templates"
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[#CFC4B2] bg-white px-7 text-sm font-semibold text-[#1F1A17] shadow-xs transition hover:border-[#8C6828] hover:bg-[#F4EFE7]"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[#CFC4B2] bg-white px-7 text-sm font-semibold text-[#152238] shadow-xs transition hover:border-[#8A6518] hover:bg-[#F4EFE7]"
               >
-                <Library className="h-4 w-4 text-[#8C6828]" />
+                <Library className="h-4 w-4 text-[#8A6518]" />
                 <span>Browse 108 Templates</span>
               </Link>
             </div>
 
             {/* Subtle Secondary Utility Links */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#5C534A]">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#4D5C70]">
               <Link
                 href="/udaipur-palace"
                 className="inline-flex items-center gap-1 font-bold text-[#6B4E4E] underline decoration-[#C9AD76] underline-offset-4 hover:text-[#3D2E2C]"
@@ -78,19 +78,19 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/phulkari-haveli"
-                className="inline-flex items-center gap-1 font-bold text-[#7B112D] underline decoration-[#D98C21] underline-offset-4 hover:text-[#3D1A1F]"
+                className="inline-flex items-center gap-1 font-bold text-[#0E1E3A] underline decoration-[#D98C21] underline-offset-4 hover:text-[#3D1A1F]"
               >
                 Phulkari Haveli (Amritsar)
               </Link>
               <Link
                 href="/royal-wedding"
-                className="inline-flex items-center gap-1 underline decoration-[#D4A13B] underline-offset-4 hover:text-[#5C111E]"
+                className="inline-flex items-center gap-1 underline decoration-[#D4A13B] underline-offset-4 hover:text-[#0E1E3A]"
               >
                 Palace Video Invite
               </Link>
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1 underline decoration-[#CFC4B2] underline-offset-4 hover:text-[#1F1A17]"
+                className="inline-flex items-center gap-1 underline decoration-[#CFC4B2] underline-offset-4 hover:text-[#152238]"
               >
                 Open Admin Studio
               </Link>
@@ -104,14 +104,14 @@ export default async function HomePage() {
               aria-hidden="true"
               className="pointer-events-none absolute h-80 w-80 rounded-full blur-3xl opacity-45"
               style={{
-                background: 'radial-gradient(circle, #E6C168 0%, #5C111E 65%, transparent 100%)',
+                background: 'radial-gradient(circle, #E6C168 0%, #0E1E3A 65%, transparent 100%)',
               }}
             />
 
             {/* Back-Left Card: Mukhmal (Dark Burgundy Velvet) */}
             <Link
               href="/signature-themes/mukhmal-nikah"
-              className="aura-collage-card absolute left-2 top-8 flex h-[280px] w-[195px] -rotate-6 flex-col items-center justify-center rounded-t-[999px] rounded-b-2xl border-2 border-[#E9C46A]/80 bg-[#2C0A12] p-5 text-center text-[#FAF6EE] shadow-2xl sm:left-4 sm:h-[310px] sm:w-[215px]"
+              className="aura-collage-card absolute left-2 top-8 flex h-[280px] w-[195px] -rotate-6 flex-col items-center justify-center rounded-t-[999px] rounded-b-2xl border-2 border-[#E9C46A]/80 bg-[#0E1E3A] p-5 text-center text-[#FAF6EE] shadow-2xl sm:left-4 sm:h-[310px] sm:w-[215px]"
             >
               <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#E9C46A]">
                 Velvet Curtains
@@ -128,16 +128,16 @@ export default async function HomePage() {
             {/* Back-Right Card: Ivory Swan (Old-Money Classic) */}
             <Link
               href="/signature-themes/ivory-swan"
-              className="aura-collage-card absolute bottom-6 right-2 flex h-[265px] w-[185px] rotate-6 flex-col items-center justify-center rounded-2xl border border-[#C9B38A] bg-[#FFFFFF] p-5 text-center text-[#1F1A17] shadow-2xl sm:right-4 sm:h-[295px] sm:w-[210px]"
+              className="aura-collage-card absolute bottom-6 right-2 flex h-[265px] w-[185px] rotate-6 flex-col items-center justify-center rounded-2xl border border-[#C9B38A] bg-[#FFFFFF] p-5 text-center text-[#152238] shadow-2xl sm:right-4 sm:h-[295px] sm:w-[210px]"
             >
-              <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#8C6828]">
+              <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#8A6518]">
                 Wax-Seal Envelope
               </span>
-              <p className="mt-3 font-display text-3xl italic text-[#1F1A17]">
+              <p className="mt-3 font-display text-3xl italic text-[#152238]">
                 Elena &amp; Rohan
               </p>
               <div className="my-3 h-px w-12 bg-[#C9B38A]" />
-              <span className="rounded-full bg-[#F4EFE7] px-3 py-1 text-[10px] font-semibold text-[#5C534A]">
+              <span className="rounded-full bg-[#F4EFE7] px-3 py-1 text-[10px] font-semibold text-[#4D5C70]">
                 Ivory Swan
               </span>
             </Link>
@@ -151,18 +151,18 @@ export default async function HomePage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#D4A13B]/40"
               />
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C69436] bg-[#5C111E] text-[10px] font-bold text-[#F8E29E]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C69436] bg-[#0E1E3A] text-[10px] font-bold text-[#F2DC9B]">
                 A&amp;M
               </span>
-              <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.24em] text-[#8C6828]">
+              <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.24em] text-[#8A6518]">
                 ॐ श्री गणेशाय नमः
               </p>
-              <p className="mt-2 font-display text-4xl font-semibold leading-tight text-[#5C111E]">
+              <p className="mt-2 font-display text-4xl font-semibold leading-tight text-[#0E1E3A]">
                 Aarav &amp; Meera
               </p>
               <div className="my-3 h-px w-14 bg-[#C69436]/60" />
-              <p className="text-[11px] font-medium text-[#5C534A]">19 Feb 2027 • Jaipur</p>
-              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#5C111E] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F8E29E]">
+              <p className="text-[11px] font-medium text-[#4D5C70]">19 Feb 2027 • Jaipur</p>
+              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#0E1E3A] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F2DC9B]">
                 <DoorOpen className="h-3 w-3" />
                 Shubh Dwar
               </span>
@@ -179,10 +179,10 @@ export default async function HomePage() {
             { value: 'AA / AAA', label: 'WCAG Verified Contrast' },
           ].map((stat) => (
             <div key={stat.label} className="px-6 py-6 text-center">
-              <p className="font-display text-3xl font-bold tabular-nums text-[#5C111E] sm:text-4xl">
+              <p className="font-display text-3xl font-bold tabular-nums text-[#0E1E3A] sm:text-4xl">
                 {stat.value}
               </p>
-              <p className="mt-1 text-xs font-medium tracking-wide text-[#5C534A]">
+              <p className="mt-1 text-xs font-medium tracking-wide text-[#4D5C70]">
                 {stat.label}
               </p>
             </div>
@@ -194,7 +194,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#8C6828]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#8A6518]">
               Three Ways to Impress
             </p>
             <h2 className="mt-1 font-display text-3xl font-semibold sm:text-5xl">
@@ -211,7 +211,7 @@ export default async function HomePage() {
               title: 'Signature Opening Rituals',
               desc: 'Carved temple doors, burgundy velvet curtains & 3D wax-sealed envelopes with Four Laavan, Sapta Padi, Nikah guides & fireworks scratch reveals.',
               icon: Theater,
-              bg: '#2C0A12',
+              bg: '#0E1E3A',
               fg: '#FAF6EE',
               accent: '#E9C46A',
               cta: 'Open 10 Experiences',
@@ -223,8 +223,8 @@ export default async function HomePage() {
               desc: 'Search across 12 architectural layouts, 28 serif/script/editorial font pairings, interactive hall floor plans & 3-layout photo galleries.',
               icon: Library,
               bg: '#FFFFFF',
-              fg: '#1F1A17',
-              accent: '#8C6828',
+              fg: '#152238',
+              accent: '#8A6518',
               cta: 'Browse Gallery',
             },
             {
@@ -235,7 +235,7 @@ export default async function HomePage() {
               icon: MailOpen,
               bg: '#FBF3E4',
               fg: '#2D1418',
-              accent: '#5C111E',
+              accent: '#0E1E3A',
               cta: 'Preview Palace Invite',
             },
           ].map((card) => (
@@ -318,12 +318,12 @@ export default async function HomePage() {
               },
             ].map((item) => (
               <div key={item.step} className="relative flex flex-col">
-                <span className="font-display text-sm font-bold tracking-[0.2em] text-[#8C6828]">
+                <span className="font-display text-sm font-bold tracking-[0.2em] text-[#8A6518]">
                   {item.step}
                 </span>
-                <item.icon className="mt-3 h-5 w-5 text-[#5C111E]" strokeWidth={1.75} />
-                <h3 className="mt-3 text-base font-bold text-[#1F1A17]">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5C534A]">{item.desc}</p>
+                <item.icon className="mt-3 h-5 w-5 text-[#0E1E3A]" strokeWidth={1.75} />
+                <h3 className="mt-3 text-base font-bold text-[#152238]">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4D5C70]">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -334,7 +334,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#8C6828]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#8A6518]">
               Live Guest Links
             </p>
             <h2 className="mt-1 font-display text-3xl font-semibold sm:text-5xl">
@@ -343,9 +343,9 @@ export default async function HomePage() {
           </div>
           <Link
             href="/admin/invitations/new"
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#CFC4B2] bg-white px-5 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4EFE7]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#CFC4B2] bg-white px-5 text-xs font-semibold text-[#152238] hover:bg-[#F4EFE7]"
           >
-            <CalendarPlus className="h-4 w-4 text-[#8C6828]" />
+            <CalendarPlus className="h-4 w-4 text-[#8A6518]" />
             <span>Create Invitation</span>
           </Link>
         </div>

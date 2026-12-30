@@ -2,22 +2,22 @@
  * Animates ONLY `transform` and `opacity`, and respects `prefers-reduced-motion`.
  */
 
-/* Full-width Color Blocking tokens from AGENTS.md */
+/* Full-width Color Blocking tokens — Royal Sapphire & Champagne Gold Palette */
 .at-block-maroon {
-  background-color: #7B112D;
-  color: #FBF6EC;
+  background-color: #0E1E3A;
+  color: #FAF8F4;
 }
 .at-block-emerald {
-  background-color: #0F4C45;
-  color: #FBF6EC;
+  background-color: #1B3252;
+  color: #FAF8F4;
 }
 .at-block-marigold {
-  background-color: #D98C21;
-  color: #241304;
+  background-color: #D4A64B;
+  color: #0E1E3A;
 }
 .at-block-ivory {
-  background-color: #FBF6EC;
-  color: #231815;
+  background-color: #FAF8F4;
+  color: #152238;
 }
 
 /* Cinematic light: single radial key light + soft vignette */
@@ -57,6 +57,65 @@
     0 24px 64px rgba(32, 12, 10, 0.28),
     0 2px 0 rgba(248, 226, 158, 0.45) inset,
     0 -1px 20px rgba(217, 140, 33, 0.14) inset;
+}
+
+/* Soft cinematic vignette & subtle warm key light for compact card headers */
+.at-card-light {
+  position: relative;
+}
+.at-card-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 24%,
+    rgba(255, 246, 220, 0.18) 0%,
+    transparent 65%
+  );
+  z-index: 1;
+}
+.at-card-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 56%,
+    rgba(16, 6, 8, 0.24) 100%
+  );
+  z-index: 1;
+}
+
+/* Subtle elevated depth card with GPU-only hover lift */
+.at-card-depth {
+  box-shadow:
+    0 1px 2px rgba(31, 26, 23, 0.05),
+    0 10px 26px rgba(61, 26, 31, 0.08);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+.at-card-depth:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Subtle geometric jali background texture for depth planes */
+.at-jali-bg {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(248, 226, 158, 0.08) 0px,
+      rgba(248, 226, 158, 0.08) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(248, 226, 158, 0.08) 0px,
+      rgba(248, 226, 158, 0.08) 1px,
+      transparent 1px,
+      transparent 28px
+    );
 }
 
 /* Layered 3D Invitation Suite (pure CSS preserve-3d, GPU transform only) */
@@ -100,14 +159,45 @@
   }
 }
 
+/* Subtle Ken Burns cinematic background drift + hover reveal (transform + opacity only) */
+@keyframes at-kenburns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.at-bg-kenburns {
+  animation: at-kenburns 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.at-img-transition {
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.group:hover .at-img-transition {
+  transform: scale(1.07);
+}
+
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   .at-suite-3d,
   .at-suite-layer-back,
   .at-suite-layer-mid,
-  .at-suite-layer-front {
+  .at-suite-layer-front,
+  .at-bg-kenburns,
+  .at-img-transition {
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
   .at-scroll-rise {
     animation: none !important;

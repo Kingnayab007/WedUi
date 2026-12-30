@@ -8,16 +8,16 @@
 
 :root,
 [data-theme="minimalist-luxury"] {
-  --bg-page: #FAF8F5;
+  --bg-page: #FAF8F4;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F4EFE7;
-  --bg-scrim: linear-gradient(180deg, rgba(24, 18, 14, 0.22) 0%, rgba(24, 18, 14, 0.80) 100%);
-  --text-primary: #1F1A17;
-  --text-secondary: #5C534A;
+  --bg-elevated: #F1EEE6;
+  --bg-scrim: linear-gradient(180deg, rgba(14, 30, 58, 0.24) 0%, rgba(14, 30, 58, 0.84) 100%);
+  --text-primary: #152238;
+  --text-secondary: #4D5C70;
   --text-on-accent: #FFFFFF;
-  --accent-primary: #8C6828;
-  --accent-subtle: rgba(140, 104, 40, 0.11);
-  --border-subtle: #E6DDD0;
+  --accent-primary: #8A6518;
+  --accent-subtle: rgba(212, 166, 75, 0.14);
+  --border-subtle: #DFD9CC;
   --motif-opacity: 0.08;
   --radius-card: 1rem;
   --radius-btn: 9999px;
@@ -560,19 +560,53 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   Global Smooth Scrolling & Hidden Scrollbar Helper (Sliding Tab Bar)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gentle motion entrance on main content */
+@keyframes aura-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: aura-page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Editorial Atelier UI Polish (Landing, Galleries & Admin Chrome)
    -------------------------------------------------------------------------- */
 
 .aura-atelier-bg {
-  background-color: #FAF8F5;
+  background-color: #FAF8F4;
   background-image:
-    radial-gradient(60% 45% at 12% 8%, rgba(212, 161, 59, 0.12), transparent 65%),
-    radial-gradient(50% 40% at 88% 12%, rgba(92, 17, 30, 0.06), transparent 65%),
-    radial-gradient(55% 45% at 50% 92%, rgba(212, 161, 59, 0.08), transparent 70%);
+    radial-gradient(60% 45% at 12% 8%, rgba(212, 166, 75, 0.14), transparent 65%),
+    radial-gradient(50% 40% at 88% 12%, rgba(14, 30, 58, 0.08), transparent 65%),
+    radial-gradient(55% 45% at 50% 92%, rgba(42, 67, 101, 0.08), transparent 70%);
 }
 
 .aura-gold-headline {
-  background: linear-gradient(120deg, #5C111E 0%, #8C6828 45%, #B88628 75%, #5C111E 100%);
+  background: linear-gradient(120deg, #0E1E3A 0%, #2A4365 38%, #8A6518 72%, #0E1E3A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

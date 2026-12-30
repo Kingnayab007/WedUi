@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Menu, X } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag } from 'lucide-react';
+import { useCart } from '@/components/shop/CartContext';
 
 const NAV_ITEMS = [
   { href: '/collections', label: 'Collections' },
@@ -16,103 +17,131 @@ const NAV_ITEMS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { totalCount, setIsOpen } = useCart();
+
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  const activeIdx = NAV_ITEMS.findIndex(
+    (item) => pathname === item.href || pathname?.startsWith(`${item.href}/`)
+  );
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      if (activeIdx < 0) {
+        setIndicator(null);
+        return;
+      }
+      const el = tabRefs.current[activeIdx];
+      const scroller = scrollerRef.current;
+      if (!el || !scroller) return;
+      setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+      // Gently center active tab inside the horizontal rail on small screens
+      const targetScroll =
+        el.offsetLeft - scroller.clientWidth / 2 + el.offsetWidth / 2;
+      scroller.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+    };
+
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [activeIdx, pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5DDD0]/90 bg-[#FAF8F5]/88 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Brand Mark */}
-        <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A13B]/60 bg-[#5C111E] text-xs font-bold tracking-wider text-[#F8E29E] shadow-xs transition group-hover:scale-105">
+    <header className="sticky top-0 z-40 border-b border-[#D4A64B]/35 bg-[#FAF8F4]/92 backdrop-blur-lg shadow-[0_6px_24px_rgba(14,30,58,0.07)]">
+      {/* Row 1: Brand + Cart + Admin Studio */}
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D4A64B]/80 bg-[#0E1E3A] text-[11px] font-bold tracking-wider text-[#F2DC9B] shadow-xs transition group-hover:scale-105">
             AI
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-lg font-bold tracking-tight text-[#152238] sm:text-xl">
               AuraInvite
             </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#8C6828]">
-              Digital Atelier
+            <span className="text-[8px] font-semibold uppercase tracking-[0.28em] text-[#8A6518]">
+              Royal Sapphire Atelier
             </span>
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-[#5C111E]/10 text-[#5C111E]'
-                    : 'text-[#5C534A] hover:bg-[#EFE9DE] hover:text-[#1F1A17]'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Right Actions */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/admin"
-            className="hidden min-h-[38px] items-center gap-1.5 rounded-full bg-[#1F1A17] px-4 text-xs font-semibold text-[#FAF8F5] shadow-xs transition hover:bg-[#3A312B] sm:inline-flex"
-          >
-            <LayoutDashboard className="h-3.5 w-3.5 text-[#E5C158]" />
-            <span>Admin Studio</span>
-          </Link>
-
+          {/* Customer Cart Button */}
           <button
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DDD0] bg-white text-[#1F1A17] hover:bg-[#F4EFE7] lg:hidden cursor-pointer"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
+            onClick={() => setIsOpen(true)}
+            aria-label={`Open cart (${totalCount} items)`}
+            className="relative inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#D4A64B]/60 bg-white px-3.5 text-xs font-semibold text-[#0E1E3A] shadow-xs transition hover:border-[#0E1E3A] hover:bg-[#F7F1E1] cursor-pointer"
           >
-            {menuOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            <ShoppingBag className="h-3.5 w-3.5 text-[#8A6518]" />
+            <span className="hidden sm:inline">Cart</span>
+            <span
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums transition-transform ${
+                totalCount > 0
+                  ? 'scale-100 bg-[#0E1E3A] text-[#F2DC9B]'
+                  : 'scale-95 bg-[#ECE8DE] text-[#4D5C70]'
+              }`}
+            >
+              {totalCount}
+            </span>
           </button>
+
+          <Link
+            href="/admin"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#0E1E3A] px-3.5 text-xs font-semibold text-[#F2DC9B] shadow-xs transition hover:bg-[#091428] sm:px-4"
+          >
+            <LayoutDashboard className="h-3.5 w-3.5 text-[#D4A64B]" />
+            <span className="hidden sm:inline">Admin Studio</span>
+          </Link>
         </div>
       </div>
 
-      {/* Mobile Slide-Down Drawer */}
-      {menuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="border-t border-[#E5DDD0] bg-[#FAF8F5] px-4 pb-5 pt-3 shadow-lg lg:hidden"
+      {/* Row 2: Unified Sliding Tab Bar */}
+      <div className="border-t border-[#E4DEC9] bg-[#F1EEE6]/85">
+        <div
+          ref={scrollerRef}
+          className="no-scrollbar mx-auto flex h-11 max-w-7xl items-center overflow-x-auto px-3 sm:px-6 lg:px-8"
         >
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+          <nav
+            aria-label="Primary navigation"
+            className="relative flex items-center gap-1 py-1"
+          >
+            {/* Animated Sliding Active Pill Indicator (GPU transform only) */}
+            {indicator && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#0E1E3A] shadow-[0_4px_14px_rgba(14,30,58,0.3)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
+                  width: `${indicator.width}px`,
+                }}
+              />
+            )}
+
+            {NAV_ITEMS.map((item, idx) => {
+              const active = idx === activeIdx;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative z-10 inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                     active
-                      ? 'bg-[#5C111E] text-[#F8E29E]'
-                      : 'text-[#1F1A17] hover:bg-[#EFE9DE]'
+                      ? 'text-[#F2DC9B]'
+                      : 'text-[#445368] hover:text-[#0E1E3A]'
                   }`}
                 >
                   {item.label}
                 </Link>
               );
             })}
-            <Link
-              href="/admin"
-              onClick={() => setMenuOpen(false)}
-              className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#1F1A17] px-4 text-sm font-semibold text-white"
-            >
-              <LayoutDashboard className="h-4 w-4 text-[#E5C158]" />
-              <span>Admin Studio</span>
-            </Link>
-          </div>
-        </nav>
-      )}
+          </nav>
+        </div>
+      </div>
     </header>
   );
 }
